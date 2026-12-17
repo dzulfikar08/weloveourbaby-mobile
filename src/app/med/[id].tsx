@@ -62,7 +62,7 @@ export default function MedEditScreen() {
     }
     setBusy(true);
     try {
-      await saveMed({ ...med, times: normalizeTimes(med.times) });
+      await saveMed({ ...med, personId: med.personId || people[0]?.id || '', times: normalizeTimes(med.times) });
       router.back();
     } finally {
       setBusy(false);

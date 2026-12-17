@@ -84,7 +84,7 @@ export default function ScanScreen() {
 
   const saveAll = async () => {
     await saveMeds(chosen.map((d) => d.med));
-    router.replace('/meds');
+    router.dismissTo('/meds');
   };
 
   return (

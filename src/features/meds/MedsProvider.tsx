@@ -5,7 +5,7 @@ import { AppState } from 'react-native';
 
 import { t } from '@/i18n';
 
-import { ACTION_SNOOZE, ACTION_TAKEN, isDoseData, rescheduleAll, snooze } from './notifications';
+import { ACTION_SNOOZE, ACTION_TAKEN, askNotificationPermission, isDoseData, rescheduleAll, snooze } from './notifications';
 import * as repo from './repo';
 import type { DoseLog, DoseStatus, Med, Person } from './types';
 
@@ -101,10 +101,13 @@ export function MedsProvider({ children }: { children: ReactNode }) {
       now,
       async saveMed(med) {
         await repo.saveMed(db, med);
+        // The first medicine is when reminders start to matter: ask once (no-op when already decided).
+        await askNotificationPermission().catch(() => false);
         await reload();
       },
       async saveMeds(meds) {
         for (const med of meds) await repo.saveMed(db, med);
+        await askNotificationPermission().catch(() => false);
         await reload();
       },
       async deleteMed(id) {
