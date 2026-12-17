@@ -1,0 +1,46 @@
+{
+  "title": "Today",
+  "tomorrow": "tomorrow",
+  "ifNeeded": "if needed",
+  "actions": {
+    "taken": "Taken",
+    "skip": "Skip",
+    "snooze": "In 10 minutes",
+    "undo": "Undo mark",
+    "close": "Close"
+  },
+  "notifications": {
+    "off": "Reminders are off. Turn on notifications so the phone rings when a dose is due.",
+    "enable": "Turn on",
+    "deniedTitle": "Notifications not allowed",
+    "deniedBody": "Open the phone's Settings > WeLoveOurBaby > Notifications and turn them on."
+  },
+  "now": {
+    "title": "Now",
+    "nothing": "Nothing to take right now.",
+    "next": "Next: {{time}} {{day}} · {{who}}: {{meds}}"
+  },
+  "timeline": {
+    "title": "Schedule",
+    "empty": "Nothing planned today."
+  },
+  "slot": {
+    "takenAt": "Marked as taken at {{time}}.",
+    "skipped": "Marked as skipped."
+  },
+  "state": {
+    "taken": "taken",
+    "skipped": "skipped",
+    "due": "due",
+    "late": "late",
+    "missed": "missed",
+    "upcoming": "later"
+  },
+  "empty": {
+    "title": "No medicines yet",
+    "body": "Take a photo of the pharmacy label and the AI reads the name and how to take it. Or add one yourself.",
+    "scan": "Photo of label",
+    "manual": "Add manually"
+  },
+  "disclaimer": "This app helps you remember; it does not replace a doctor. Follow the label and your doctor or nurse."
+}

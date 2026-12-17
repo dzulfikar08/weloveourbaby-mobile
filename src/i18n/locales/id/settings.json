@@ -1,0 +1,91 @@
+{
+  "title": "Pengaturan",
+  "sections": {
+    "family": "Keluarga",
+    "ai": "Asisten AI",
+    "notifications": "Pengingat",
+    "language": "Bahasa",
+    "theme": "Tema",
+    "about": "Tentang"
+  },
+  "people": {
+    "title": "Anggota keluarga",
+    "name": "Nama",
+    "kind": {
+      "mother": "Ibu",
+      "baby": "Bayi",
+      "other": "Lainnya"
+    },
+    "birthDate": "Tanggal lahir",
+    "birthDateHint": "Format TTTT-BB-HH, boleh kosong. Dipakai AI untuk menyesuaikan saran usia bayi.",
+    "add": "Tambah anggota",
+    "newName": "Anggota baru",
+    "delete_one": "Hapus (dan {{count}} obatnya)",
+    "delete_other": "Hapus (dan {{count}} obatnya)",
+    "deleteTitle": "Hapus {{name}}?",
+    "deleteBody": "Semua obat dan catatan minum orang ini ikut terhapus.",
+    "deleteConfirm": "Hapus"
+  },
+  "ai": {
+    "title": "Penyedia dan kunci API",
+    "connected": "Tersambung: {{provider}}",
+    "notSet": "Belum diatur"
+  },
+  "aiSetup": {
+    "intro": "Asisten AI membaca foto label dan menjawab pertanyaan. Pakai kunci API kamu sendiri: HP langsung menghubungi penyedia, tanpa server kami. Kunci disimpan di Keychain HP.",
+    "provider": "Penyedia",
+    "getKey": "Ambil kunci API",
+    "freeTier": "Tier gratis Gemini memakai data yang dikirim untuk melatih produk Google. Pakai kunci berbayar untuk data kesehatan.",
+    "endpoint": "Alamat server",
+    "baseUrl": "Base URL (OpenAI-compatible)",
+    "key": "Kunci API",
+    "keySaved": "Tersimpan: {{mask}}",
+    "pasteKey": "Tempel kunci API",
+    "replaceKey": "Ganti dengan kunci baru",
+    "saveKey": "Simpan kunci",
+    "removeKey": "Hapus kunci",
+    "keyPrivacy": "Kunci tidak pernah dikirim ke mana pun selain penyedia yang dipilih.",
+    "model": "Model",
+    "modelId": "ID model",
+    "modelHint": "Pilih model yang bisa membaca gambar (vision) untuk foto label.",
+    "consentTitle": "Persetujuan",
+    "consentBody": "Nama obat, aturan minum, jadwal, catatan minum, foto label, dan pertanyaanmu dikirim ke {{provider}} untuk diproses. Tidak ada yang dikirim ke server WeLoveOurBaby.",
+    "consentAgree": "Saya setuju",
+    "test": "Tes koneksi",
+    "testOk": "Berhasil. Jawaban: {{reply}}",
+    "testFail": "Gagal: {{detail}}"
+  },
+  "notifications": {
+    "channel": "Pengingat obat",
+    "on": "Pengingat menyala. Jadwal 3 hari ke depan sudah dipasang di HP, diperbarui tiap aplikasi dibuka.",
+    "off": "Pengingat mati.",
+    "enable": "Nyalakan pengingat",
+    "replan": "Pasang ulang pengingat",
+    "replanned_one": "{{count}} pengingat dipasang.",
+    "replanned_other": "{{count}} pengingat dipasang.",
+    "test": "Kirim pengingat tes",
+    "testSent": "Pengingat tes akan muncul dalam 5 detik.",
+    "testTitle": "Tes pengingat",
+    "testBody": "Pengingat obat berfungsi.",
+    "deniedTitle": "Notifikasi tidak diizinkan",
+    "deniedBody": "Buka Pengaturan HP > WeLoveOurBaby > Notifikasi, lalu nyalakan."
+  },
+  "language": {
+    "auto": "Otomatis"
+  },
+  "theme": {
+    "peach": "Peach",
+    "sakura": "Sakura",
+    "lavender": "Lavender",
+    "matcha": "Matcha",
+    "ocean": "Laut",
+    "classic": "Klasik",
+    "amoled": "Gelap"
+  },
+  "about": {
+    "body": "WeLoveOurBaby membantu keluarga mengingat obat ibu dan bayi setelah melahirkan. Semua data tersimpan di HP ini. Sumber terbuka (AGPL-3.0).",
+    "disclaimer": "Bukan alat medis dan bukan pengganti dokter, bidan, atau apoteker.",
+    "source": "Kode sumber",
+    "version": "Versi {{version}}"
+  }
+}

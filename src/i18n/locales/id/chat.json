@@ -1,0 +1,32 @@
+{
+  "title": "Tanya",
+  "caption": "Tanya soal obat, jadwal, dan tips",
+  "empty": "Tanya apa saja, misalnya obat apa yang harus diminum sekarang.",
+  "placeholder": "Tulis pertanyaan…",
+  "send": "Kirim",
+  "stop": "Berhenti",
+  "clear": "Hapus obrolan",
+  "clearTitle": "Hapus obrolan?",
+  "clearBody": "Semua pesan di sini dihapus dari HP ini.",
+  "note": "AI bisa salah. Untuk hal penting, tanya dokter atau perawat.",
+  "suggest": {
+    "now": "Obat apa yang harus diminum sekarang?",
+    "next": "Jam berapa dosis berikutnya?",
+    "missed": "Kalau lupa minum, gimana?",
+    "recovery": "Tips pemulihan setelah caesar",
+    "breastfeeding": "Tips menyusui bayi baru lahir"
+  },
+  "setup": {
+    "title": "Atur asisten AI dulu",
+    "body": "Asisten memakai kunci API kamu sendiri (OpenRouter, OpenAI, Claude, atau Gemini). Data obat hanya dikirim ke penyedia yang kamu pilih.",
+    "action": "Atur AI"
+  },
+  "errors": {
+    "prefix": "Maaf, gagal menjawab: {{reason}}",
+    "blocked": "asisten AI belum diatur.",
+    "badKey": "kunci API ditolak. Cek di Pengaturan > Asisten AI.",
+    "quota": "kuota atau batas pemakaian penyedia habis.",
+    "other": "cek koneksi internet lalu coba lagi.",
+    "empty": "(tidak ada jawaban)"
+  }
+}

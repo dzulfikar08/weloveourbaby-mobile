@@ -1,0 +1,70 @@
+{
+  "expo": {
+    "name": "WeLoveOurBaby",
+    "slug": "weloveourbaby",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "weloveourbaby",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["ios", "android"],
+    "ios": {
+      "bundleIdentifier": "com.joyodigitama.weloveourbaby",
+      "buildNumber": "1",
+      "appleTeamId": "F6Q6UFUK69",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "id",
+        "CFBundleLocalizations": ["id", "en"]
+      }
+    },
+    "android": {
+      "package": "com.joyodigitama.weloveourbaby",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundColor": "#FFF4EC"
+      },
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM", "android.permission.POST_NOTIFICATIONS"],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-font",
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "color": "#39B4AE"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "WeLoveOurBaby reads a photo only when you pick one of a medicine label, to read the medicine name and how to take it.",
+          "cameraPermission": "WeLoveOurBaby uses the camera only when you take a photo of a medicine label, to read the medicine name and how to take it.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#FFF4EC",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#1A1412"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "actions": {
+    "ok": "Oke",
+    "cancel": "Batal",
+    "save": "Simpan"
+  },
+  "details": {
+    "more": "Selengkapnya",
+    "less": "Lebih sedikit"
+  },
+  "nav": {
+    "today": "Hari ini",
+    "meds": "Obat",
+    "chat": "Tanya",
+    "settings": "Pengaturan"
+  },
+  "titles": {
+    "med": "Obat",
+    "scan": "Foto label obat",
+    "ai": "Asisten AI",
+    "people": "Keluarga"
+  },
+  "people": {
+    "mother": "Mama",
+    "baby": "Bayi"
+  }
+}

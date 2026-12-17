@@ -1,0 +1,32 @@
+{
+  "title": "Ask",
+  "caption": "Questions about meds, the schedule and tips",
+  "empty": "Ask anything, like which medicine to take now.",
+  "placeholder": "Type a question…",
+  "send": "Send",
+  "stop": "Stop",
+  "clear": "Clear chat",
+  "clearTitle": "Clear the chat?",
+  "clearBody": "All messages here are removed from this phone.",
+  "note": "AI can be wrong. For anything important, ask a doctor or nurse.",
+  "suggest": {
+    "now": "What should she take now?",
+    "next": "When is the next dose?",
+    "missed": "What if a dose was missed?",
+    "recovery": "C-section recovery tips",
+    "breastfeeding": "Newborn breastfeeding tips"
+  },
+  "setup": {
+    "title": "Set up the AI assistant first",
+    "body": "The assistant uses your own API key (OpenRouter, OpenAI, Claude or Gemini). Medicine data only goes to the provider you pick.",
+    "action": "Set up AI"
+  },
+  "errors": {
+    "prefix": "Sorry, couldn't answer: {{reason}}",
+    "blocked": "the AI assistant isn't set up.",
+    "badKey": "the API key was rejected. Check Settings > AI assistant.",
+    "quota": "the provider's quota or rate limit was reached.",
+    "other": "check the internet connection and try again.",
+    "empty": "(no answer)"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "actions": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "details": {
+    "more": "More",
+    "less": "Less"
+  },
+  "nav": {
+    "today": "Today",
+    "meds": "Meds",
+    "chat": "Ask",
+    "settings": "Settings"
+  },
+  "titles": {
+    "med": "Medicine",
+    "scan": "Photo of a label",
+    "ai": "AI assistant",
+    "people": "Family"
+  },
+  "people": {
+    "mother": "Mom",
+    "baby": "Baby"
+  }
+}

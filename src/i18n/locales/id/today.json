@@ -1,0 +1,46 @@
+{
+  "title": "Hari ini",
+  "tomorrow": "besok",
+  "ifNeeded": "jika perlu",
+  "actions": {
+    "taken": "Sudah diminum",
+    "skip": "Lewati",
+    "snooze": "Nanti 10 menit",
+    "undo": "Batalkan tanda",
+    "close": "Tutup"
+  },
+  "notifications": {
+    "off": "Pengingat mati. Nyalakan notifikasi supaya HP berbunyi saat waktunya minum obat.",
+    "enable": "Nyalakan",
+    "deniedTitle": "Notifikasi tidak diizinkan",
+    "deniedBody": "Buka Pengaturan HP > WeLoveOurBaby > Notifikasi, lalu nyalakan."
+  },
+  "now": {
+    "title": "Sekarang",
+    "nothing": "Tidak ada obat yang perlu diminum sekarang.",
+    "next": "Berikutnya: {{time}} {{day}} · {{who}}: {{meds}}"
+  },
+  "timeline": {
+    "title": "Jadwal",
+    "empty": "Belum ada jadwal hari ini."
+  },
+  "slot": {
+    "takenAt": "Ditandai sudah diminum jam {{time}}.",
+    "skipped": "Ditandai dilewati."
+  },
+  "state": {
+    "taken": "sudah",
+    "skipped": "dilewati",
+    "due": "waktunya",
+    "late": "terlambat",
+    "missed": "terlewat",
+    "upcoming": "nanti"
+  },
+  "empty": {
+    "title": "Belum ada obat",
+    "body": "Foto label dari apotek, nanti AI membaca nama obat dan aturan minumnya. Atau tambah sendiri.",
+    "scan": "Foto label",
+    "manual": "Tambah manual"
+  },
+  "disclaimer": "Aplikasi ini membantu mengingat, bukan pengganti dokter. Ikuti label dan arahan dokter atau perawat."
+}

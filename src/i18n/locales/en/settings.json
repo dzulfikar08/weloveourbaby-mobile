@@ -1,0 +1,91 @@
+{
+  "title": "Settings",
+  "sections": {
+    "family": "Family",
+    "ai": "AI assistant",
+    "notifications": "Reminders",
+    "language": "Language",
+    "theme": "Theme",
+    "about": "About"
+  },
+  "people": {
+    "title": "Family members",
+    "name": "Name",
+    "kind": {
+      "mother": "Mother",
+      "baby": "Baby",
+      "other": "Other"
+    },
+    "birthDate": "Birth date",
+    "birthDateHint": "YYYY-MM-DD, optional. Lets the AI fit advice to the baby's age.",
+    "add": "Add member",
+    "newName": "New member",
+    "delete_one": "Delete (and {{count}} medicine)",
+    "delete_other": "Delete (and {{count}} medicines)",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "All of this person's medicines and dose log are deleted too.",
+    "deleteConfirm": "Delete"
+  },
+  "ai": {
+    "title": "Provider and API key",
+    "connected": "Connected: {{provider}}",
+    "notSet": "Not set up"
+  },
+  "aiSetup": {
+    "intro": "The AI assistant reads label photos and answers questions. It uses your own API key: the phone talks to the provider directly, with no server of ours in between. The key is kept in the phone's Keychain.",
+    "provider": "Provider",
+    "getKey": "Get an API key",
+    "freeTier": "Gemini's free tier uses what you send to improve Google products. Use a paid key for health data.",
+    "endpoint": "Server address",
+    "baseUrl": "Base URL (OpenAI-compatible)",
+    "key": "API key",
+    "keySaved": "Saved: {{mask}}",
+    "pasteKey": "Paste the API key",
+    "replaceKey": "Replace with a new key",
+    "saveKey": "Save key",
+    "removeKey": "Remove key",
+    "keyPrivacy": "The key is never sent anywhere but the chosen provider.",
+    "model": "Model",
+    "modelId": "Model ID",
+    "modelHint": "Pick a model that can read images (vision) for label photos.",
+    "consentTitle": "Consent",
+    "consentBody": "Medicine names, rules, the schedule, the dose log, label photos and your questions are sent to {{provider}} to be processed. Nothing is sent to a WeLoveOurBaby server.",
+    "consentAgree": "I agree",
+    "test": "Test connection",
+    "testOk": "Works. Reply: {{reply}}",
+    "testFail": "Failed: {{detail}}"
+  },
+  "notifications": {
+    "channel": "Medicine reminders",
+    "on": "Reminders are on. The next 3 days are set on the phone and refreshed every time the app opens.",
+    "off": "Reminders are off.",
+    "enable": "Turn on reminders",
+    "replan": "Set reminders again",
+    "replanned_one": "{{count}} reminder set.",
+    "replanned_other": "{{count}} reminders set.",
+    "test": "Send a test reminder",
+    "testSent": "A test reminder appears in 5 seconds.",
+    "testTitle": "Test reminder",
+    "testBody": "Medicine reminders work.",
+    "deniedTitle": "Notifications not allowed",
+    "deniedBody": "Open the phone's Settings > WeLoveOurBaby > Notifications and turn them on."
+  },
+  "language": {
+    "auto": "Automatic"
+  },
+  "theme": {
+    "peach": "Peach",
+    "sakura": "Sakura",
+    "lavender": "Lavender",
+    "matcha": "Matcha",
+    "ocean": "Ocean",
+    "classic": "Classic",
+    "amoled": "Dark"
+  },
+  "about": {
+    "body": "WeLoveOurBaby helps a family remember the mother's and baby's medicines after a birth. All data stays on this phone. Open source (AGPL-3.0).",
+    "disclaimer": "Not a medical device and no replacement for a doctor, midwife or pharmacist.",
+    "source": "Source code",
+    "version": "Version {{version}}"
+  }
+}
