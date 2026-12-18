@@ -27,12 +27,13 @@
     "onlyIfNeeded": "only if needed",
     "onlyIfReason": "only {{reason}}",
     "chew": "chew",
-    "mustFinish": "finish the course",
+    "mustFinish": "finish it",
     "left_one": "{{count}} left ({{doses}} doses)",
     "left_other": "{{count}} left ({{doses}} doses)",
     "finished": "finished",
     "noTimes": "no fixed time",
-    "stopped": "stopped"
+    "stopped": "stopped",
+    "afterFeed": "after a feed"
   },
   "edit": {
     "title": "Edit medicine",

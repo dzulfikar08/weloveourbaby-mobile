@@ -13,13 +13,14 @@ import { PressableScale } from '@/components/PressableScale';
 import { Card, Divider, Screen, Section } from '@/components/Screen';
 import { EmptyState, Notice, Skeleton } from '@/components/States';
 import { useToast } from '@/components/Toast';
-import { fmtClock, medRules, personName } from '@/features/meds/describe';
+import { fmtClock, isBaby, medRules, medTags, personName } from '@/features/meds/describe';
 import { useMeds } from '@/features/meds/MedsProvider';
 import { askNotificationPermission, notificationsAllowed } from '@/features/meds/notifications';
 import { buildSlots, dayOffset, focusSlots, groupSlots, RECENT_WINDOW, SHIFT_AFTER, shiftDay, slotState, startOfDay, type SlotState } from '@/features/meds/schedule';
 import type { Med, Slot } from '@/features/meds/types';
 import { DaySwitcher, useDayLabel } from '@/features/meds/ui/DaySwitcher';
 import { GivenAtDialog } from '@/features/meds/ui/GivenAtDialog';
+import { MedTags } from '@/features/meds/ui/MedTags';
 import { spacing, useColors } from '@/theme';
 
 const HOUR = 3_600_000;
@@ -149,6 +150,7 @@ export default function TodayScreen() {
     slots: list,
     meds: list.map((s) => medOf(s.medId)).filter((m): m is Med => !!m),
     who: personName(people, list[0].personId),
+    baby: isBaby(people, list[0].personId),
     day: dayOffset(list[0].at, now) === 0 ? '' : dayLabel(list[0].at, now).toLowerCase(),
     now,
     onTaken,
@@ -222,6 +224,7 @@ function FocusGroup({
   slots,
   meds,
   who,
+  baby,
   day,
   now,
   recent,
@@ -231,6 +234,7 @@ function FocusGroup({
   slots: Slot[];
   meds: Med[];
   who: string;
+  baby: boolean;
   day: string;
   now: number;
   recent: boolean;
@@ -263,7 +267,7 @@ function FocusGroup({
           <View key={slot.medId} style={styles.focusRow}>
             <View style={styles.rowText}>
               <AppText variant="bodyStrong">{med.name}</AppText>
-              <AppText variant="caption">{medRules(med, tm)}</AppText>
+              <MedTags tags={medTags(med, tm, { baby })} />
             </View>
             {single ? null : (
               <>

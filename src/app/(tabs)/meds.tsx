@@ -10,7 +10,8 @@ import { ButtonRow } from '@/components/ButtonRow';
 import { PressableScale } from '@/components/PressableScale';
 import { Divider, Screen, Section } from '@/components/Screen';
 import { EmptyState, Skeleton } from '@/components/States';
-import { leftText, medRules } from '@/features/meds/describe';
+import { leftText, medTags } from '@/features/meds/describe';
+import { MedTags } from '@/features/meds/ui/MedTags';
 import { useMeds } from '@/features/meds/MedsProvider';
 import type { Med } from '@/features/meds/types';
 import { spacing, useColors } from '@/theme';
@@ -51,7 +52,7 @@ export default function MedsScreen() {
             {own.map((med, i) => (
               <View key={med.id}>
                 {i > 0 ? <Divider /> : null}
-                <MedRow med={med} onPress={() => router.push({ pathname: '/med/[id]', params: { id: med.id } })} />
+                <MedRow med={med} baby={person.kind === 'baby'} onPress={() => router.push({ pathname: '/med/[id]', params: { id: med.id } })} />
               </View>
             ))}
           </Section>
@@ -61,7 +62,7 @@ export default function MedsScreen() {
   );
 }
 
-function MedRow({ med, onPress }: { med: Med; onPress: () => void }) {
+function MedRow({ med, baby, onPress }: { med: Med; baby: boolean; onPress: () => void }) {
   const { t } = useTranslation('meds');
   const colors = useColors();
   const left = leftText(med, t);
@@ -75,7 +76,7 @@ function MedRow({ med, onPress }: { med: Med; onPress: () => void }) {
               {med.purpose}
             </AppText>
           ) : null}
-          <AppText variant="caption">{medRules(med, t)}</AppText>
+          <MedTags tags={medTags(med, t, { baby })} />
           <AppText variant="caption" color={colors.primary}>
             {med.active ? (med.times.length ? med.times.join(' · ') : t('card.noTimes')) : t('card.stopped')}
             {left ? `  ·  ${left}` : ''}

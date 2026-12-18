@@ -27,12 +27,13 @@
     "onlyIfNeeded": "hanya jika perlu",
     "onlyIfReason": "hanya {{reason}}",
     "chew": "dikunyah",
-    "mustFinish": "harus dihabiskan",
+    "mustFinish": "habiskan",
     "left_one": "sisa {{count}} ({{doses}} dosis)",
     "left_other": "sisa {{count}} ({{doses}} dosis)",
     "finished": "habis",
     "noTimes": "tanpa jam tetap",
-    "stopped": "dihentikan"
+    "stopped": "dihentikan",
+    "afterFeed": "sesudah menyusu"
   },
   "edit": {
     "title": "Ubah obat",

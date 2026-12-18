@@ -13,8 +13,9 @@ import { EmptyState, LoadingState, Notice } from '@/components/States';
 import { SwitchRow } from '@/components/SwitchRow';
 import { useAiSettings } from '@/features/ai/settings';
 import { AiError } from '@/features/ai/types';
-import { medRules } from '@/features/meds/describe';
+import { isBaby, medTags } from '@/features/meds/describe';
 import { useMeds } from '@/features/meds/MedsProvider';
+import { MedTags } from '@/features/meds/ui/MedTags';
 import { pickLabelPhotos, takeLabelPhoto, type LabelPhoto } from '@/features/meds/photo';
 import { scanLabels, scannedToMed } from '@/features/meds/scan';
 import type { Med } from '@/features/meds/types';
@@ -128,7 +129,7 @@ export default function ScanScreen() {
                   {d.med.purpose}
                 </AppText>
               ) : null}
-              {d.med.name ? <AppText variant="caption">{medRules(d.med, t)}</AppText> : null}
+              {d.med.name ? <MedTags tags={medTags(d.med, t, { baby: isBaby(people, d.med.personId) })} /> : null}
             </View>
           </View>
           {d.unclear ? <Notice tone="danger">{t('scan.unclear')}</Notice> : null}
