@@ -85,7 +85,8 @@ jobs:
         run: |
           scripts/build-apk.sh
           APK="$(ls dist/*.apk)"
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$APK" | grep -i 'SHA-256' | head -1 | tee -a "$GITHUB_STEP_SUMMARY"
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$BT/apksigner" verify --print-certs "$APK" | grep -m1 'certificate SHA-256' | tee -a "$GITHUB_STEP_SUMMARY"
           sha256sum "$APK" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "APK=$APK" >> "$GITHUB_ENV"
 
