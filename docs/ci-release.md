@@ -54,3 +54,18 @@ no workflow on another branch can read them. Set with `gh secret set NAME --env 
 
 `scripts/ios/asc-ci-profile.py` finds that certificate by serial and reuses or creates the App Store profile
 `joyo-ci com.joyodigitama.weloveourbaby <cert id>`.
+
+## Android (sideload APK)
+
+`.github/workflows/release-android.yml` builds a signed APK on `ubuntu-latest` and publishes it as a
+GitHub Release (a prerelease named `android-<version>-<versionCode>` for manual runs, the tag's release
+for `v*` tags). Run it from Actions -> "Release Android", then approve the `release` environment.
+
+Secrets in the `release` environment: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+
+The keystore is not in this repo. Android only installs an update signed with the same key, so losing
+it means uninstalling the app (and its data) to install a new build. Keep a copy of the encrypted
+backup and its passphrase somewhere other than the build machine.
+
+Local build: put the keystore in `keystore/` (gitignored) and run `scripts/build-apk.sh`.

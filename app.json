@@ -7,7 +7,10 @@
     "icon": "./assets/icon.png",
     "scheme": "weloveourbaby",
     "userInterfaceStyle": "automatic",
-    "platforms": ["ios", "android"],
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "ios": {
       "bundleIdentifier": "com.joyodigitama.weloveourbaby",
       "buildNumber": "1",
@@ -18,7 +21,10 @@
       },
       "infoPlist": {
         "CFBundleDevelopmentRegion": "id",
-        "CFBundleLocalizations": ["id", "en"]
+        "CFBundleLocalizations": [
+          "id",
+          "en"
+        ]
       }
     },
     "android": {
@@ -27,12 +33,19 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#FFF4EC"
       },
-      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM", "android.permission.POST_NOTIFICATIONS"],
-      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+      "permissions": [
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "expo-router",
       "expo-sqlite",
+      "./plugins/with-release-signing",
+      "./plugins/with-version-code",
       "expo-secure-store",
       "expo-font",
       "expo-web-browser",
