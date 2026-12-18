@@ -198,6 +198,22 @@ node -e '
 [ -f "$APPDIR/main.jsbundle" ] || fail "no main.jsbundle in the app"
 LC_ALL=C grep -aq wlob.ai.settings "$APPDIR/main.jsbundle" || fail "main.jsbundle holds no app code (Metro bundled without the routes)"
 echo "   main.jsbundle $(stat -f %z "$APPDIR/main.jsbundle") bytes, app code present"
+# expo-updates (docs/ota.md): the app must carry the update URL, the production channel header and the fingerprint
+# runtimeVersion its OTA updates are published for. The embedded fingerprint is the value to trust; `scripts/ota.sh
+# --runtime` (computed on a clean tree) can differ from it.
+[ "$(plist "$APPDIR/Expo.plist" EXUpdatesEnabled)" = true ] || fail "Expo.plist: expo-updates is not enabled"
+case $(plist "$APPDIR/Expo.plist" EXUpdatesURL) in https://u.expo.dev/*) ;; *) fail "Expo.plist: no EAS Update URL" ;; esac
+[ "$(plist "$APPDIR/Expo.plist" EXUpdatesRequestHeaders:expo-channel-name)" = production ] || fail "Expo.plist: channel header is not production"
+FPFILE=$(find "$APPDIR" -path '*EXUpdates*' -name fingerprint -type f | head -n 1)
+[ -n "$FPFILE" ] || fail "no EXUpdates fingerprint file in the app: runtimeVersion file:fingerprint would not resolve"
+EMBEDDED=$(tr -d '[:space:]' < "$FPFILE")
+[[ $EMBEDDED =~ ^[0-9a-f]{40}$ ]] || fail "embedded fingerprint is not a 40-character hash: $EMBEDDED"
+echo "   runtimeVersion embedded in the IPA: $EMBEDDED"
+CLEAN=$(cd "$JS_DIR" && bunx expo-updates runtimeversion:resolve --platform ios | tail -n 1 | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).runtimeVersion')
+[ "$CLEAN" = "$EMBEDDED" ] || echo "   note: scripts/ota.sh --runtime prints $CLEAN for this tree; publish with --runtime-version $EMBEDDED (docs/ota.md)"
+if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+  printf 'iOS runtimeVersion (OTA target): `%s`\n' "$EMBEDDED" >> "$GITHUB_STEP_SUMMARY"
+fi
 ls -l "$IPA" | awk '{print "   ipa " $5 " bytes"}'
 lap
 

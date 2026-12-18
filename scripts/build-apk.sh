@@ -27,3 +27,16 @@ OUT="$ROOT/dist/weloveourbaby-$VERSION-$WLOB_VERSION_CODE.apk"
 cp android/app/build/outputs/apk/release/app-release.apk "$OUT"
 echo "versionCode $WLOB_VERSION_CODE"
 ls -la "$OUT"
+
+# expo-updates (docs/ota.md): the APK must carry the runtimeVersion its OTA updates are published for. Gradle computes
+# the fingerprint while it builds, so this is the value to trust; `scripts/ota.sh --runtime` (clean tree) can differ.
+EMBEDDED="$(unzip -p "$OUT" assets/fingerprint 2> /dev/null | tr -d '[:space:]')"
+[[ $EMBEDDED =~ ^[0-9a-f]{40}$ ]] || { echo "the APK has no assets/fingerprint: expo-updates is not embedded (docs/ota.md)" >&2; exit 1; }
+CLEAN="$(bunx expo-updates runtimeversion:resolve --platform android | tail -n 1 | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).runtimeVersion')"
+echo "runtimeVersion embedded in the APK: $EMBEDDED"
+if [ "$CLEAN" != "$EMBEDDED" ]; then
+  echo "note: scripts/ota.sh --runtime prints $CLEAN for this tree; publish with --runtime-version $EMBEDDED (docs/ota.md)"
+fi
+if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+  printf 'Android runtimeVersion (OTA target): `%s`\n' "$EMBEDDED" >> "$GITHUB_STEP_SUMMARY"
+fi
