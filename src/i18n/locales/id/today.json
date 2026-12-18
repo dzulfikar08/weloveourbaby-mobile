@@ -42,5 +42,12 @@
     "scan": "Foto label",
     "manual": "Tambah manual"
   },
-  "disclaimer": "Aplikasi ini membantu mengingat, bukan pengganti dokter. Ikuti label dan arahan dokter atau perawat."
+  "disclaimer": "Aplikasi ini membantu mengingat, bukan pengganti dokter. Ikuti label dan arahan dokter atau perawat.",
+  "shift": {
+    "title": "Geser jadwal berikutnya?",
+    "body": "Diminum {{late}} jam terlambat. Supaya jaraknya tetap sekitar {{hours}} jam, jadwal berikutnya jadi: {{times}}.",
+    "alsoMoves": "Ikut bergeser supaya tetap gantian: {{meds}}.",
+    "move": "Geser jadwal",
+    "keep": "Tetap jadwal lama"
+  }
 }

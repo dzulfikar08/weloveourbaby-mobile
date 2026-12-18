@@ -2,7 +2,7 @@ import { randomUUID } from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { normalizeTimes } from './schedule';
-import type { DoseLog, DoseStatus, FoodTiming, Med, Person, PersonKind } from './types';
+import type { DoseLog, DoseStatus, FoodTiming, Med, Person, PersonKind, PlanChange } from './types';
 
 export const newId = (): string => randomUUID();
 
@@ -33,6 +33,7 @@ interface MedRow {
   active: number;
   photo_uri: string | null;
   created_at: number;
+  plan_history: string;
 }
 
 interface LogRow {
@@ -45,6 +46,19 @@ interface LogRow {
 
 const KINDS: readonly PersonKind[] = ['mother', 'baby', 'other'];
 const FOODS: readonly FoodTiming[] = ['after', 'before', 'with', 'any'];
+
+function parseHistory(raw: string): PlanChange[] {
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!Array.isArray(value)) return [];
+    return value
+      .filter((v): v is { until: number; times: unknown } => typeof v === 'object' && v !== null && typeof (v as { until?: unknown }).until === 'number')
+      .map((v) => ({ until: v.until, times: Array.isArray(v.times) ? normalizeTimes(v.times.filter((t): t is string => typeof t === 'string')) : [] }))
+      .sort((a, b) => a.until - b.until);
+  } catch {
+    return [];
+  }
+}
 
 function parseTimes(raw: string): string[] {
   try {
@@ -82,6 +96,7 @@ const toMed = (r: MedRow): Med => ({
   active: r.active === 1,
   photoUri: r.photo_uri,
   createdAt: r.created_at,
+  planHistory: parseHistory(r.plan_history),
 });
 
 const toLog = (r: LogRow): DoseLog => ({
@@ -133,13 +148,13 @@ export async function deletePerson(db: SQLiteDatabase, id: string): Promise<void
 export async function saveMed(db: SQLiteDatabase, m: Med): Promise<void> {
   await db.runAsync(
     `INSERT INTO meds (id, person_id, name, purpose, dose, times_per_day, times, as_needed, as_needed_reason, food, chew, must_finish,
-       remaining, units_per_dose, alternate_with, notes, active, photo_uri, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       remaining, units_per_dose, alternate_with, notes, active, photo_uri, created_at, plan_history)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET person_id = excluded.person_id, name = excluded.name, purpose = excluded.purpose, dose = excluded.dose,
        times_per_day = excluded.times_per_day, times = excluded.times, as_needed = excluded.as_needed,
        as_needed_reason = excluded.as_needed_reason, food = excluded.food, chew = excluded.chew, must_finish = excluded.must_finish,
        remaining = excluded.remaining, units_per_dose = excluded.units_per_dose, alternate_with = excluded.alternate_with,
-       notes = excluded.notes, active = excluded.active, photo_uri = excluded.photo_uri`,
+       notes = excluded.notes, active = excluded.active, photo_uri = excluded.photo_uri, plan_history = excluded.plan_history`,
     m.id,
     m.personId,
     m.name.trim(),
@@ -159,6 +174,7 @@ export async function saveMed(db: SQLiteDatabase, m: Med): Promise<void> {
     m.active ? 1 : 0,
     m.photoUri,
     m.createdAt,
+    JSON.stringify(m.planHistory),
   );
 }
 

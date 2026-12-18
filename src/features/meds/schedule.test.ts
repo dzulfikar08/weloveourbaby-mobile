@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { alternateTimes, buildSlots, dueNow, evenTimes, groupSlots, nextSlot, normalizeTimes, slotState, timesFromLastDose } from './schedule';
+import { alternateTimes, buildSlots, dueNow, evenTimes, groupSlots, nextSlot, normalizeTimes, shiftAfterLateDose, slotState, slotTimes, timesFromLastDose, withTimes } from './schedule';
 import type { DoseLog, Med } from './types';
 
 const at = (iso: string) => new Date(iso).getTime();
@@ -26,6 +26,7 @@ function med(over: Partial<Med>): Med {
     active: true,
     photoUri: null,
     createdAt: at('2026-12-15T00:00:00'),
+    planHistory: [],
     ...over,
   };
 }
@@ -81,5 +82,50 @@ describe('slots', () => {
     const groups = groupSlots(buildSlots([dexketo, disflatyl], [], now, at('2026-12-18T01:00:00'), now));
     expect(groups).toHaveLength(1);
     expect(groups[0].medIds.sort()).toEqual(['dex', 'dis']);
+  });
+});
+
+describe('moving the plan after a late dose', () => {
+  const nystatin = med({ id: 'nys', personId: 'baby', times: ['06:00', '14:00', '22:00'] });
+
+  test('Nystatin due 06:00, given 11:00: next 19:00 and 03:00, and 06:00 stays in the past as it was', () => {
+    const [moved] = shiftAfterLateDose([nystatin], 'nys', at('2026-12-18T11:00:00'));
+    expect(moved.times).toEqual(['03:00', '11:00', '19:00']);
+    const day = slotTimes(moved, at('2026-12-18T00:00:00'), at('2026-12-19T12:00:00')).map((ms) => new Date(ms).toTimeString().slice(0, 5));
+    // 06:00 (old plan, before the move), then 19:00 today, 03:00 and 11:00 tomorrow; no second 11:00 today.
+    expect(day).toEqual(['06:00', '19:00', '03:00', '11:00']);
+  });
+
+  test('a late 14:00 given at 15:32 keeps the marked 14:00 dose and rounds the new plan to 15:30', () => {
+    const [moved] = shiftAfterLateDose([nystatin], 'nys', at('2026-12-18T15:32:00'));
+    expect(moved.times).toEqual(['07:30', '15:30', '23:30']);
+    const logs: DoseLog[] = [{ id: 'l', medId: 'nys', slotAt: at('2026-12-18T14:00:00'), at: at('2026-12-18T15:32:00'), status: 'taken' }];
+    const slots = buildSlots([moved], logs, at('2026-12-18T12:00:00'), at('2026-12-19T00:00:00'), at('2026-12-18T15:33:00'));
+    expect(slots.map((s) => [new Date(s.at).toTimeString().slice(0, 5), s.log?.status ?? null])).toEqual([
+      ['14:00', 'taken'],
+      ['23:30', null],
+    ]);
+  });
+
+  test('paracetamol alternating with dexketoprofen moves with it', () => {
+    const dex = med({ id: 'dex', times: ['00:00', '08:00', '16:00'] });
+    const para = med({ id: 'para', times: ['04:00', '12:00', '20:00'], asNeeded: true, alternateWith: 'dex' });
+    const moved = shiftAfterLateDose([dex, para], 'dex', at('2026-12-18T10:00:00'));
+    expect(moved.map((m) => [m.id, m.times])).toEqual([
+      ['dex', ['02:00', '10:00', '18:00']],
+      ['para', ['06:00', '14:00', '22:00']],
+    ]);
+  });
+
+  test('an as-needed medicine never moves the plan', () => {
+    expect(shiftAfterLateDose([med({ id: 'p', times: ['04:00'], asNeeded: true })], 'p', at('2026-12-18T09:00:00'))).toEqual([]);
+  });
+
+  test('editing the times keeps yesterday where it was', () => {
+    const edited = withTimes(nystatin, ['07:00', '15:00', '23:00'], at('2026-12-18T12:00:00'));
+    const yesterday = slotTimes(edited, at('2026-12-17T00:00:00'), at('2026-12-18T00:00:00')).map((ms) => new Date(ms).getHours());
+    const tomorrow = slotTimes(edited, at('2026-12-19T00:00:00'), at('2026-12-20T00:00:00')).map((ms) => new Date(ms).getHours());
+    expect(yesterday).toEqual([6, 14, 22]);
+    expect(tomorrow).toEqual([7, 15, 23]);
   });
 });

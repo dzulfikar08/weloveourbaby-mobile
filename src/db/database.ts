@@ -46,6 +46,7 @@ const MIGRATIONS: readonly string[] = [
      content TEXT NOT NULL,
      at INTEGER NOT NULL
    );`,
+  `ALTER TABLE meds ADD COLUMN plan_history TEXT NOT NULL DEFAULT '[]';`,
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

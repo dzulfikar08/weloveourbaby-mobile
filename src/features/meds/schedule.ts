@@ -64,10 +64,17 @@ function atTime(dayStart: number, minutes: number): number {
   return d.getTime();
 }
 
+/** The clock times in effect at `at`: the earlier plan that was still running then, or the current one. */
+export function timesAt(med: Med, at: number): readonly string[] {
+  for (const change of med.planHistory) if (at < change.until) return change.times;
+  return med.times;
+}
+
 /** Every planned time of one medicine in [from, to). Inactive medicines have none. */
 export function slotTimes(med: Med, from: number, to: number): number[] {
   if (!med.active) return [];
-  const minutes = med.times.map(parseTime).filter((m): m is number => m !== null);
+  const plans = [...med.planHistory.map((c) => c.times), med.times];
+  const minutes = [...new Set(plans.flat().map(parseTime).filter((m): m is number => m !== null))];
   if (minutes.length === 0) return [];
   const out: number[] = [];
   // Never before the medicine was added: no "missed" doses from before it existed.
@@ -77,7 +84,9 @@ export function slotTimes(med: Med, from: number, to: number): number[] {
     const dayStart = startOfDay(day + 2 * HOUR);
     for (const m of minutes) {
       const at = atTime(dayStart, m);
-      if (at >= floor && at < to) out.push(at);
+      if (at < floor || at >= to) continue;
+      // Each dose time belongs to the plan that was running at that moment.
+      if (timesAt(med, at).some((t) => parseTime(t) === m)) out.push(at);
     }
   }
   return [...new Set(out)].sort((a, b) => a - b);
@@ -181,4 +190,53 @@ export function earliestNext(med: Med, logs: readonly DoseLog[]): number | null 
 export function timesFromLastDose(timesPerDay: number, lastTakenAt: number): string[] {
   const d = new Date(lastTakenAt);
   return evenTimes(timesPerDay, formatTime(d.getHours() * 60 + d.getMinutes()));
+}
+
+/** Plan changes older than this are dropped: the app never shows history that far back. */
+const HISTORY_KEEP = 30 * DAY;
+
+/**
+ * The medicine with new clock times from `since` on, keeping the old ones for the doses before it. Used for every edit of the
+ * times, so moving a plan never rewrites what already happened.
+ */
+export function withTimes(med: Med, times: readonly string[], since: number): Med {
+  const next = normalizeTimes(times);
+  const same = next.length === med.times.length && next.every((t, i) => t === med.times[i]);
+  if (same) return med;
+  const kept = med.planHistory.filter((c) => c.until > since - HISTORY_KEEP && c.until < since);
+  // A plan that never ran (changed twice within a minute) leaves no trace.
+  const history = med.times.length > 0 ? [...kept, { until: since, times: [...med.times] }] : kept;
+  return { ...med, times: next, planHistory: history };
+}
+
+/** A dose this late (or later) is worth moving the plan for. */
+export const SHIFT_AFTER = HOUR;
+
+/**
+ * Moves the plan so the rest of the doses keep their spacing from a dose taken late: Nystatin due 06:00, given 11:00, so the next
+ * ones are 19:00 and 03:00 instead of 14:00 and 22:00. Medicines that alternate with this one ("gantian") move with it so they stay
+ * halfway between. Returns only the medicines that changed. The new plan starts just after the late dose, so that dose's own slot
+ * (already marked) is not planned again.
+ */
+export function shiftAfterLateDose(meds: readonly Med[], medId: string, takenAt: number): Med[] {
+  const med = meds.find((m) => m.id === medId);
+  if (!med || med.asNeeded || med.times.length === 0) return [];
+  const d = new Date(takenAt);
+  const clock = Math.round((d.getHours() * 60 + d.getMinutes()) / 5) * 5;
+  const since = Math.max(takenAt, atTime(startOfDay(takenAt), clock)) + MIN;
+  const moved = withTimes(med, evenTimes(med.times.length, formatTime(clock)), since);
+  if (moved === med) return [];
+  const out = [moved];
+  for (const other of meds) {
+    if (other.id === med.id || other.alternateWith !== med.id || !other.active) continue;
+    const times = alternateTimes(moved.times, other.times.length || other.timesPerDay);
+    const shifted = withTimes(other, times, since);
+    if (shifted !== other) out.push(shifted);
+  }
+  return out;
+}
+
+/** The planned dose closest after `at` in a list of slots for one medicine, used to describe the new plan ("next 19:00"). */
+export function upcomingTimes(med: Med, after: number, count: number): number[] {
+  return slotTimes(med, after, after + 2 * DAY).slice(0, count);
 }

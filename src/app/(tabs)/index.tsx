@@ -14,18 +14,20 @@ import { EmptyState, Notice } from '@/components/States';
 import { fmtClock, isSameDay, medRules, personName } from '@/features/meds/describe';
 import { useMeds } from '@/features/meds/MedsProvider';
 import { askNotificationPermission, notificationsAllowed } from '@/features/meds/notifications';
-import { buildSlots, dueNow, nextSlot, slotState, startOfDay, type SlotState } from '@/features/meds/schedule';
+import { buildSlots, dueNow, nextSlot, SHIFT_AFTER, shiftAfterLateDose, slotState, startOfDay, type SlotState } from '@/features/meds/schedule';
 import type { Med, Slot } from '@/features/meds/types';
 import { useLocale } from '@/i18n';
 import { spacing, useColors } from '@/theme';
 
 const HOUR = 3_600_000;
+/** The tap's time (a handler, not render: the compiler's purity rule cannot tell). */
+const tappedAt = (): number => Date.now();
 
 export default function TodayScreen() {
   const { t } = useTranslation('today');
   const { t: tm } = useTranslation('meds');
   const locale = useLocale();
-  const { meds, logs, people, now, mark, unmark, ready, reload } = useMeds();
+  const { meds, logs, people, now, mark, unmark, ready, reload, shiftPlan } = useMeds();
   const [allowed, setAllowed] = useState(true);
 
   useEffect(() => {
@@ -49,6 +51,29 @@ export default function TodayScreen() {
     else appAlert(t('notifications.deniedTitle'), t('notifications.deniedBody'));
   };
 
+  /** Marks a dose taken; when it is an hour or more late, offers to move the rest of the plan so the spacing stays right. */
+  const take = async (slot: Slot) => {
+    const at = tappedAt();
+    await mark(slot.medId, slot.at, 'taken', at);
+    const med = medOf(slot.medId);
+    if (!med || at - slot.at < SHIFT_AFTER) return;
+    const preview = shiftAfterLateDose(meds, med.id, at);
+    if (preview.length === 0) return;
+    const others = preview.slice(1).map((m) => m.name);
+    appAlert(
+      t('shift.title'),
+      t('shift.body', {
+        late: Math.round(((at - slot.at) / HOUR) * 10) / 10,
+        hours: Math.round(24 / preview[0].times.length),
+        times: preview[0].times.join(', '),
+      }) + (others.length ? `\n\n${t('shift.alsoMoves', { meds: others.join(', ') })}` : ''),
+      [
+        { text: t('shift.move'), onPress: () => void shiftPlan(med.id, at) },
+        { text: t('shift.keep'), style: 'cancel' },
+      ],
+    );
+  };
+
   const onSlot = (slot: Slot) => {
     const med = medOf(slot.medId);
     if (!med) return;
@@ -61,7 +86,7 @@ export default function TodayScreen() {
       return;
     }
     appAlert(title, medRules(med, tm), [
-      { text: t('actions.taken'), onPress: () => void mark(med.id, slot.at, 'taken') },
+      { text: t('actions.taken'), onPress: () => void take(slot) },
       { text: t('actions.skip'), onPress: () => void mark(med.id, slot.at, 'skipped') },
       { text: t('actions.close'), style: 'cancel' },
     ]);
@@ -100,7 +125,7 @@ export default function TodayScreen() {
                 med={med}
                 who={personName(people, slot.personId)}
                 late={slotState(slot, now) === 'late'}
-                onTaken={() => void mark(med.id, slot.at, 'taken')}
+                onTaken={() => void take(slot)}
                 onSkip={() => void mark(med.id, slot.at, 'skipped')}
               />
             );

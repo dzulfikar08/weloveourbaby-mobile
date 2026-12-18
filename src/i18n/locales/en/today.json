@@ -42,5 +42,12 @@
     "scan": "Photo of label",
     "manual": "Add manually"
   },
-  "disclaimer": "This app helps you remember; it does not replace a doctor. Follow the label and your doctor or nurse."
+  "disclaimer": "This app helps you remember; it does not replace a doctor. Follow the label and your doctor or nurse.",
+  "shift": {
+    "title": "Move the next doses?",
+    "body": "Taken {{late}} h late. To keep about {{hours}} h between doses, the next times become: {{times}}.",
+    "alsoMoves": "Also moves to keep alternating: {{meds}}.",
+    "move": "Move schedule",
+    "keep": "Keep the old times"
+  }
 }

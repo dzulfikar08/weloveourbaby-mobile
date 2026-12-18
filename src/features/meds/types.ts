@@ -41,9 +41,19 @@ export interface Med {
   alternateWith: string | null;
   notes: string;
   active: boolean;
+  /**
+   * Earlier plans, oldest first: `times` were the clock times of every dose before `until` (ms). Keeps past doses where they
+   * were when the plan moves (a late dose shifts the rest of the day), so history and "missed" stay true.
+   */
+  planHistory: PlanChange[];
   /** Label photo on the phone, or null. */
   photoUri: string | null;
   createdAt: number;
+}
+
+export interface PlanChange {
+  until: number;
+  times: string[];
 }
 
 export type DoseStatus = 'taken' | 'skipped';

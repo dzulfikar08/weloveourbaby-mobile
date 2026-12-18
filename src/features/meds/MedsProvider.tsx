@@ -7,6 +7,7 @@ import { t } from '@/i18n';
 
 import { ACTION_SNOOZE, ACTION_TAKEN, askNotificationPermission, isDoseData, rescheduleAll, snooze } from './notifications';
 import * as repo from './repo';
+import { shiftAfterLateDose, withTimes } from './schedule';
 import type { DoseLog, DoseStatus, Med, Person } from './types';
 
 const DAY = 86_400_000;
@@ -27,6 +28,8 @@ interface MedsValue {
   deletePerson(id: string): Promise<void>;
   mark(medId: string, slotAt: number | null, status: DoseStatus, at?: number): Promise<void>;
   unmark(logId: string): Promise<void>;
+  /** Moves the rest of the plan after a late dose (and medicines alternating with it); returns the medicines that moved. */
+  shiftPlan(medId: string, takenAt: number): Promise<Med[]>;
   reload(): Promise<void>;
 }
 
@@ -94,19 +97,29 @@ export function MedsProvider({ children }: { children: ReactNode }) {
     Notifications.clearLastNotificationResponse();
   }, [lastResponse, ready, db, reload]);
 
+  /** New clock times apply from now on: past doses stay where they were planned. */
+  const keepHistory = useCallback(
+    async (med: Med): Promise<Med> => {
+      const stored = (await repo.loadMeds(db)).find((m) => m.id === med.id);
+      if (!stored) return med;
+      return { ...med, planHistory: withTimes(stored, med.times, Date.now()).planHistory };
+    },
+    [db],
+  );
+
   const value = useMemo<MedsValue>(
     () => ({
       ready,
       ...state,
       now,
       async saveMed(med) {
-        await repo.saveMed(db, med);
+        await repo.saveMed(db, await keepHistory(med));
         // The first medicine is when reminders start to matter: ask once (no-op when already decided).
         await askNotificationPermission().catch(() => false);
         await reload();
       },
       async saveMeds(meds) {
-        for (const med of meds) await repo.saveMed(db, med);
+        for (const med of meds) await repo.saveMed(db, await keepHistory(med));
         await askNotificationPermission().catch(() => false);
         await reload();
       },
@@ -123,13 +136,19 @@ export function MedsProvider({ children }: { children: ReactNode }) {
         await reload();
       },
       mark,
+      async shiftPlan(medId, takenAt) {
+        const moved = shiftAfterLateDose(await repo.loadMeds(db), medId, takenAt);
+        for (const med of moved) await repo.saveMed(db, med);
+        await reload();
+        return moved;
+      },
       async unmark(logId) {
         await repo.unmarkDose(db, logId);
         await reload();
       },
       reload,
     }),
-    [ready, state, now, db, reload, mark],
+    [ready, state, now, db, reload, mark, keepHistory],
   );
 
   return <MedsContext.Provider value={value}>{children}</MedsContext.Provider>;
@@ -163,5 +182,6 @@ export function blankMed(personId: string): Med {
     active: true,
     photoUri: null,
     createdAt: Date.now(),
+    planHistory: [],
   };
 }

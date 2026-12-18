@@ -28,7 +28,7 @@ export default function MedEditScreen() {
   const { radius } = useTheme();
   const params = useLocalSearchParams<{ id: string; personId?: string }>();
   const navigation = useNavigation();
-  const { meds, people, logs, saveMed, deleteMed, mark } = useMeds();
+  const { meds, people, logs, saveMed, deleteMed, mark, shiftPlan } = useMeds();
   const existing = meds.find((m) => m.id === params.id);
   const isNew = !existing;
   const [med, setMed] = useState<Med>(() => existing ?? blankMed(params.personId ?? people[0]?.id ?? ''));
@@ -77,11 +77,21 @@ export default function MedEditScreen() {
     d.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
     // A time later than now means yesterday.
     if (d.getTime() > Date.now() + 5 * 60_000) d.setDate(d.getDate() - 1);
-    const times = timesFromLastDose(med.timesPerDay, d.getTime());
-    const next = { ...med, times: normalizeTimes(times) };
+    const at = d.getTime();
+    let times: string[];
+    if (med.times.length > 0) {
+      // Save edits first, then move the plan from that dose on (earlier doses keep their times).
+      await saveMed(med);
+      await mark(med.id, null, 'taken', at);
+      const moved = await shiftPlan(med.id, at);
+      times = moved[0]?.times ?? med.times;
+    } else {
+      times = normalizeTimes(timesFromLastDose(med.timesPerDay, at));
+      await saveMed({ ...med, times });
+      await mark(med.id, null, 'taken', at);
+    }
+    const next = { ...med, times };
     setMed(next);
-    await saveMed(next);
-    await mark(next.id, null, 'taken', d.getTime());
     appAlert(t('edit.lastDoseSaved', { time: fmtClock(d.getTime()), times: next.times.join(', ') }));
   };
 

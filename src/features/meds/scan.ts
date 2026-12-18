@@ -110,5 +110,6 @@ export function scannedToMed(s: ScannedMed, people: readonly Person[], photoUri:
     active: true,
     photoUri,
     createdAt: Date.now(),
+    planHistory: [],
   };
 }
