@@ -21,7 +21,7 @@ export class ApiError extends Error {
 const TIMEOUT_MS = 20_000;
 
 /** A JSON call to the WeLoveOurBaby server with the stored session cookie. */
-export async function api<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+export async function api<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
   const cookie = authClient.getCookie();
   if (!cookie) throw new NotSignedInError();
   const controller = new AbortController();

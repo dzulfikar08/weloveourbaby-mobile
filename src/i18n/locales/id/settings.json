@@ -68,7 +68,8 @@
     "testTitle": "Tes pengingat",
     "testBody": "Pengingat obat berfungsi.",
     "deniedTitle": "Notifikasi tidak diizinkan",
-    "deniedBody": "Buka Pengaturan HP > WeLoveOurBaby > Notifikasi, lalu nyalakan."
+    "deniedBody": "Buka Pengaturan HP > WeLoveOurBaby > Notifikasi, lalu nyalakan.",
+    "familyChannel": "Kabar dari pasangan"
   },
   "language": {
     "auto": "Otomatis"

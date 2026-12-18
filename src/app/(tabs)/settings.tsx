@@ -15,6 +15,7 @@ import { Segmented } from '@/components/Segmented';
 import { PROVIDERS } from '@/features/ai/providers';
 import { useAiSettings } from '@/features/ai/settings';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { OtaSection } from '@/features/updates';
 import { useMeds } from '@/features/meds/MedsProvider';
 import { askNotificationPermission, notificationsAllowed, rescheduleAll, testReminder } from '@/features/meds/notifications';
 import { LOCALE_NAMES, LOCALE_PREFS, type LocalePref } from '@/i18n';
@@ -101,6 +102,8 @@ export default function SettingsScreen() {
           {t('about.version', { version: Constants.expoConfig?.version ?? '?' })}
         </AppText>
       </Section>
+
+      <OtaSection />
     </Screen>
   );
 }

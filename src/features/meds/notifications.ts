@@ -45,6 +45,12 @@ export async function setupNotifications(): Promise<void> {
       sound: 'default',
       vibrationPattern: [0, 300, 200, 300],
     });
+    // Pushes from the server ("Mama: Dexketoprofen — sudah diminum 08:05, ditandai pasangan").
+    await Notifications.setNotificationChannelAsync('family', {
+      name: t('settings:notifications.familyChannel'),
+      importance: Notifications.AndroidImportance.HIGH,
+      sound: 'default',
+    });
   }
   await Notifications.setNotificationCategoryAsync(CATEGORY, [
     { identifier: ACTION_TAKEN, buttonTitle: t('today:actions.taken'), options: { opensAppToForeground: true } },

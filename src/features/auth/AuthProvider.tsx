@@ -2,6 +2,7 @@ import * as Linking from 'expo-linking';
 import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
 
+import { unregisterPush } from '@/features/push/push';
 import { forgetFamily } from '@/features/sync/engine';
 
 import { authClient } from './client';
@@ -53,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    await unregisterPush().catch(() => undefined);
     await forgetFamily(db);
     await authClient.signOut().catch(() => undefined);
     await session.refetch();

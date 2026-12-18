@@ -11,6 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppAlertHost } from '@/components/AppAlert';
 import { DATABASE_NAME, migrate } from '@/db/database';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
+import { UpdateBanner } from '@/features/updates';
 import { MedsProvider } from '@/features/meds/MedsProvider';
 import { initLocale, refreshAutoLocale } from '@/i18n/native';
 import { themeFontMap } from '@/theme/fonts';
@@ -91,6 +92,7 @@ function Signed() {
           <Stack.Screen name="sign-in" options={{ headerShown: false }} />
         </Stack.Protected>
       </Stack>
+      <UpdateBanner />
       <AppAlertHost />
     </MedsProvider>
   );

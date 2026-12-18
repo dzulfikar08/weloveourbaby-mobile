@@ -68,7 +68,8 @@
     "testTitle": "Test reminder",
     "testBody": "Medicine reminders work.",
     "deniedTitle": "Notifications not allowed",
-    "deniedBody": "Open the phone's Settings > WeLoveOurBaby > Notifications and turn them on."
+    "deniedBody": "Open the phone's Settings > WeLoveOurBaby > Notifications and turn them on.",
+    "familyChannel": "From your partner"
   },
   "language": {
     "auto": "Automatic"

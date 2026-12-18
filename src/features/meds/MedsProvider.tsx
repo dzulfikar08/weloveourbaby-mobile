@@ -5,6 +5,7 @@ import { AppState } from 'react-native';
 
 import { useAuth } from '@/features/auth/AuthProvider';
 import { NotSignedInError } from '@/features/auth/api';
+import { onFamilyPush, registerPush } from '@/features/push/push';
 import { syncOnce } from '@/features/sync/engine';
 import { t } from '@/i18n';
 
@@ -104,14 +105,21 @@ export function MedsProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void syncNow();
     const timer = setInterval(() => void syncNow(), 60_000);
+    const unsubscribePush = onFamilyPush(() => void syncNow());
     const sub = AppState.addEventListener('change', (s) => {
       if (s === 'active') void syncNow();
     });
     return () => {
       clearInterval(timer);
+      unsubscribePush();
       sub.remove();
     };
   }, [syncNow]);
+
+  // The push token goes to the server once signed in (again on every start: Expo tokens can change).
+  useEffect(() => {
+    if (account) registerPush().catch(() => undefined);
+  }, [account]);
 
   useEffect(() => {
     // reload() sets state only after the database reads resolve, not synchronously.
@@ -177,7 +185,7 @@ export function MedsProvider({ children }: { children: ReactNode }) {
       async saveMed(med) {
         await repo.saveMed(db, await keepHistory(med));
         // The first medicine is when reminders start to matter: ask once (no-op when already decided).
-        await askNotificationPermission().catch(() => false);
+        if (await askNotificationPermission().catch(() => false)) registerPush().catch(() => undefined);
         await changedHere();
       },
       async saveMeds(meds) {
