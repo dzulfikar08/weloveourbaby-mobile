@@ -29,6 +29,7 @@
     },
     "android": {
       "package": "com.joyodigitama.weloveourbaby",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#FFF4EC"
