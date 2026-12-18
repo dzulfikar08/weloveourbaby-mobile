@@ -49,5 +49,6 @@
     "alsoMoves": "Ikut bergeser supaya tetap gantian: {{meds}}.",
     "move": "Geser jadwal",
     "keep": "Tetap jadwal lama"
-  }
+  },
+  "loading": "Memuat jadwal…"
 }

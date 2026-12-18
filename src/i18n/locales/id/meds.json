@@ -82,10 +82,14 @@
     "activeHint": "Matikan kalau dokter menghentikan obat ini.",
     "delete": "Hapus obat",
     "deleteTitle": "Hapus {{name}}?",
-    "deleteBody": "Obat dan catatan minumnya dihapus dari HP ini."
+    "deleteBody": "Obat dan catatan minumnya dihapus dari HP ini.",
+    "missingTitle": "Obat tidak ditemukan",
+    "missingBody": "Obat ini sudah dihapus atau belum ada di HP ini.",
+    "missingAction": "Ke daftar obat"
   },
   "scan": {
     "intro": "Foto label obat satu per satu, atau pilih beberapa foto dari galeri. AI membaca nama obat, untuk siapa, dan aturan minumnya. Kamu cek dulu sebelum disimpan.",
+    "emptyTitle": "Foto label obat",
     "needsAi": "Membaca label butuh asisten AI dengan kunci API kamu sendiri.",
     "setupAi": "Atur AI",
     "camera": "Kamera",
@@ -105,5 +109,6 @@
       "blocked": "Asisten AI belum diatur. Buka Pengaturan > Asisten AI.",
       "failed": "Gagal membaca label. Cek koneksi dan kunci API, lalu coba lagi."
     }
-  }
+  },
+  "loading": "Memuat daftar obat…"
 }

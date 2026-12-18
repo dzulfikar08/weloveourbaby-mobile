@@ -9,8 +9,10 @@ import { Button } from '@/components/Button';
 import { ButtonRow } from '@/components/ButtonRow';
 import { Chip } from '@/components/Chip';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { haptic } from '@/components/haptics';
 import { Field } from '@/components/Input';
 import { Screen, Section } from '@/components/Screen';
+import { EmptyState, LoadingState } from '@/components/States';
 import { Segmented } from '@/components/Segmented';
 import { SwitchRow } from '@/components/SwitchRow';
 import { fmtClock } from '@/features/meds/describe';
@@ -22,16 +24,44 @@ import { spacing, useTheme } from '@/theme';
 
 const FOODS: FoodTiming[] = ['after', 'before', 'with', 'any'];
 
+/**
+ * The form's starting values are read once, so the form waits until the medicines are loaded (a notification or a link can open this
+ * screen before they are), and an id that no longer exists (deleted on another phone, an old link) says so instead of showing a blank
+ * new medicine.
+ */
 export default function MedEditScreen() {
+  const { t } = useTranslation('meds');
+  const params = useLocalSearchParams<{ id: string; personId?: string }>();
+  const { meds, ready } = useMeds();
+  // Decided once, when the medicines have loaded: deleting this medicine from the form must not flash the "not found" page on the way out.
+  const [found, setFound] = useState<boolean | null>(null);
+  if (ready && found === null) setFound(params.id === 'new' || meds.some((m) => m.id === params.id));
+  if (!ready || found === null) {
+    return (
+      <Screen>
+        <LoadingState label={t('loading')} />
+      </Screen>
+    );
+  }
+  if (!found) {
+    return (
+      <Screen>
+        <EmptyState icon="medkit-outline" title={t('edit.missingTitle')} description={t('edit.missingBody')} action={{ label: t('edit.missingAction'), onPress: () => router.dismissTo('/meds'), icon: 'list-outline' }} />
+      </Screen>
+    );
+  }
+  return <MedForm id={params.id} personId={params.personId} />;
+}
+
+function MedForm({ id, personId }: { id: string; personId?: string }) {
   const { t } = useTranslation('meds');
   const { t: tc } = useTranslation('common');
   const { radius } = useTheme();
-  const params = useLocalSearchParams<{ id: string; personId?: string }>();
   const navigation = useNavigation();
   const { meds, people, logs, saveMed, deleteMed, mark, shiftPlan } = useMeds();
-  const existing = meds.find((m) => m.id === params.id);
+  const existing = meds.find((m) => m.id === id);
   const isNew = !existing;
-  const [med, setMed] = useState<Med>(() => existing ?? blankMed(params.personId ?? people[0]?.id ?? ''));
+  const [med, setMed] = useState<Med>(() => existing ?? blankMed(personId ?? people[0]?.id ?? ''));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [lastDose, setLastDose] = useState(() => formatTime(new Date().getHours() * 60));
@@ -63,6 +93,7 @@ export default function MedEditScreen() {
     setBusy(true);
     try {
       await saveMed({ ...med, personId: med.personId || people[0]?.id || '', times: normalizeTimes(med.times) });
+      haptic.success();
       router.back();
     } finally {
       setBusy(false);
@@ -92,6 +123,7 @@ export default function MedEditScreen() {
     }
     const next = { ...med, times };
     setMed(next);
+    haptic.success();
     appAlert(t('edit.lastDoseSaved', { time: fmtClock(d.getTime()), times: next.times.join(', ') }));
   };
 
@@ -214,7 +246,10 @@ export default function MedEditScreen() {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={() => {
           setConfirmDelete(false);
-          void deleteMed(med.id).then(() => router.back());
+          void deleteMed(med.id).then(() => {
+            haptic.warning();
+            router.back();
+          });
         }}
       />
     </Screen>

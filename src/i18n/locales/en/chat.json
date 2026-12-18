@@ -2,6 +2,7 @@
   "title": "Ask",
   "caption": "Questions about meds, the schedule and tips",
   "empty": "Ask anything, like which medicine to take now.",
+  "emptyTitle": "Ask anything",
   "placeholder": "Type a question…",
   "send": "Send",
   "stop": "Stop",

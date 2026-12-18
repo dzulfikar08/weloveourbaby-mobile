@@ -8,9 +8,10 @@ import { appAlert } from '@/components/AppAlert';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { ButtonRow } from '@/components/ButtonRow';
+import { haptic } from '@/components/haptics';
 import { PressableScale } from '@/components/PressableScale';
-import { Card, Screen, Section } from '@/components/Screen';
-import { EmptyState, Notice } from '@/components/States';
+import { Card, Divider, Screen, Section } from '@/components/Screen';
+import { EmptyState, Notice, Skeleton } from '@/components/States';
 import { fmtClock, isSameDay, medRules, personName } from '@/features/meds/describe';
 import { useMeds } from '@/features/meds/MedsProvider';
 import { askNotificationPermission, notificationsAllowed } from '@/features/meds/notifications';
@@ -29,6 +30,7 @@ export default function TodayScreen() {
   const locale = useLocale();
   const { meds, logs, people, now, mark, unmark, ready, reload, shiftPlan } = useMeds();
   const [allowed, setAllowed] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     void notificationsAllowed().then(setAllowed);
@@ -74,6 +76,25 @@ export default function TodayScreen() {
     );
   };
 
+  /** The buttons mark with a tap of feedback; `take` and `mark` themselves are unchanged. */
+  const onTaken = (slot: Slot) => {
+    haptic.success();
+    void take(slot);
+  };
+  const onSkip = (slot: Slot) => {
+    haptic.tap();
+    void mark(slot.medId, slot.at, 'skipped');
+  };
+
+  /** Pull to refresh: the list reloads from the database; the spinner shows until it is done. */
+  const refresh = {
+    refreshing,
+    onRefresh: () => {
+      setRefreshing(true);
+      void reload().finally(() => setRefreshing(false));
+    },
+  };
+
   const onSlot = (slot: Slot) => {
     const med = medOf(slot.medId);
     if (!med) return;
@@ -86,15 +107,26 @@ export default function TodayScreen() {
       return;
     }
     appAlert(title, medRules(med, tm), [
-      { text: t('actions.taken'), onPress: () => void take(slot) },
-      { text: t('actions.skip'), onPress: () => void mark(med.id, slot.at, 'skipped') },
+      { text: t('actions.taken'), onPress: () => onTaken(slot) },
+      { text: t('actions.skip'), onPress: () => onSkip(slot) },
       { text: t('actions.close'), style: 'cancel' },
     ]);
   };
 
-  if (ready && meds.length === 0) {
+  if (!ready) {
     return (
-      <Screen title={t('title')} caption={dateLabel}>
+      <Screen title={t('title')} caption={dateLabel} decorated>
+        <View style={styles.loading} accessibilityRole="progressbar" accessibilityLabel={t('loading')}>
+          <Skeleton width="100%" height={168} radius="card" />
+          <Skeleton width="100%" height={232} radius="card" />
+        </View>
+      </Screen>
+    );
+  }
+
+  if (meds.length === 0) {
+    return (
+      <Screen title={t('title')} caption={dateLabel} decorated refresh={refresh}>
         <EmptyState icon="medkit-outline" title={t('empty.title')} description={t('empty.body')} />
         <ButtonRow>
           <Button label={t('empty.scan')} icon="camera" onPress={() => router.push('/scan')} />
@@ -105,7 +137,7 @@ export default function TodayScreen() {
   }
 
   return (
-    <Screen title={t('title')} caption={dateLabel} refresh={{ refreshing: false, onRefresh: () => void reload() }}>
+    <Screen title={t('title')} caption={dateLabel} decorated refresh={refresh}>
       {!allowed ? (
         <Notice tone="danger" icon="notifications-off-outline" action={{ label: t('notifications.enable'), onPress: () => void enable() }}>
           {t('notifications.off')}
@@ -125,8 +157,8 @@ export default function TodayScreen() {
                 med={med}
                 who={personName(people, slot.personId)}
                 late={slotState(slot, now) === 'late'}
-                onTaken={() => void take(slot)}
-                onSkip={() => void mark(med.id, slot.at, 'skipped')}
+                onTaken={() => onTaken(slot)}
+                onSkip={() => onSkip(slot)}
               />
             );
           })
@@ -148,10 +180,15 @@ export default function TodayScreen() {
 
       <Section title={t('timeline.title')} icon="time-outline" tint="sleep">
         {slots.length === 0 ? <AppText muted>{t('timeline.empty')}</AppText> : null}
-        {slots.map((slot) => {
+        {slots.map((slot, i) => {
           const med = medOf(slot.medId);
           if (!med) return null;
-          return <TimelineRow key={`${slot.medId}-${slot.at}`} slot={slot} med={med} who={personName(people, slot.personId)} state={slotState(slot, now)} tomorrow={!isSameDay(slot.at, now)} onPress={() => onSlot(slot)} />;
+          return (
+            <View key={`${slot.medId}-${slot.at}`}>
+              {i > 0 ? <Divider /> : null}
+              <TimelineRow slot={slot} med={med} who={personName(people, slot.personId)} state={slotState(slot, now)} tomorrow={!isSameDay(slot.at, now)} onPress={() => onSlot(slot)} />
+            </View>
+          );
         })}
       </Section>
 
@@ -226,5 +263,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 48 },
   time: { width: 56 },
   rowText: { flex: 1 },
+  loading: { gap: spacing.lg },
   disclaimer: { textAlign: 'center', paddingHorizontal: spacing.md },
 });

@@ -82,10 +82,14 @@
     "activeHint": "Turn off when the doctor stops this medicine.",
     "delete": "Delete medicine",
     "deleteTitle": "Delete {{name}}?",
-    "deleteBody": "The medicine and its dose log are removed from this phone."
+    "deleteBody": "The medicine and its dose log are removed from this phone.",
+    "missingTitle": "Medicine not found",
+    "missingBody": "This medicine was deleted or is not on this phone.",
+    "missingAction": "Go to medicines"
   },
   "scan": {
     "intro": "Photograph the labels one by one, or pick several photos from the gallery. The AI reads the medicine, who it's for and how to take it. You check before saving.",
+    "emptyTitle": "Photograph the medicine labels",
     "needsAi": "Reading labels needs the AI assistant with your own API key.",
     "setupAi": "Set up AI",
     "camera": "Camera",
@@ -105,5 +109,6 @@
       "blocked": "The AI assistant isn't set up. Open Settings > AI assistant.",
       "failed": "Couldn't read the label. Check the connection and API key and try again."
     }
-  }
+  },
+  "loading": "Loading your medicines…"
 }

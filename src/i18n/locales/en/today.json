@@ -49,5 +49,6 @@
     "alsoMoves": "Also moves to keep alternating: {{meds}}.",
     "move": "Move schedule",
     "keep": "Keep the old times"
-  }
+  },
+  "loading": "Loading your schedule…"
 }

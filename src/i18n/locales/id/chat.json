@@ -2,6 +2,7 @@
   "title": "Tanya",
   "caption": "Tanya soal obat, jadwal, dan tips",
   "empty": "Tanya apa saja, misalnya obat apa yang harus diminum sekarang.",
+  "emptyTitle": "Mulai bertanya",
   "placeholder": "Tulis pertanyaan…",
   "send": "Kirim",
   "stop": "Berhenti",

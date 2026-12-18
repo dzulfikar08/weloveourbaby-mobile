@@ -7,8 +7,9 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { ButtonRow } from '@/components/ButtonRow';
 import { Chip } from '@/components/Chip';
+import { haptic } from '@/components/haptics';
 import { Card, Screen, Section } from '@/components/Screen';
-import { LoadingState, Notice } from '@/components/States';
+import { EmptyState, LoadingState, Notice } from '@/components/States';
 import { SwitchRow } from '@/components/SwitchRow';
 import { useAiSettings } from '@/features/ai/settings';
 import { AiError } from '@/features/ai/types';
@@ -72,7 +73,9 @@ export default function ScanScreen() {
         }
       });
       setDrafts((d) => [...d, ...results.flat()]);
+      haptic.success();
     } catch (e) {
+      haptic.warning();
       setError(e instanceof AiError ? t(`scan.errors.${e.kind === 'blocked' ? 'blocked' : 'failed'}`) : t('scan.errors.failed'));
     } finally {
       setBusy(null);
@@ -84,6 +87,7 @@ export default function ScanScreen() {
 
   const saveAll = async () => {
     await saveMeds(chosen.map((d) => d.med));
+    haptic.success();
     router.dismissTo('/meds');
   };
 
@@ -93,9 +97,9 @@ export default function ScanScreen() {
         <Notice icon="sparkles-outline" action={{ label: t('scan.setupAi'), onPress: () => router.push('/settings/ai') }}>
           {t('scan.needsAi')}
         </Notice>
-      ) : (
-        <AppText muted>{t('scan.intro')}</AppText>
-      )}
+      ) : drafts.length === 0 && !busy ? (
+        <EmptyState icon="camera-outline" title={t('scan.emptyTitle')} description={t('scan.intro')} />
+      ) : null}
 
       <ButtonRow>
         <Button label={t('scan.camera')} icon="camera" disabled={!aiReady || !!busy} onPress={() => void run('camera')} />
