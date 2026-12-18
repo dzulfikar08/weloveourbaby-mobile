@@ -87,5 +87,27 @@
     "disclaimer": "Bukan alat medis dan bukan pengganti dokter, bidan, atau apoteker.",
     "source": "Kode sumber",
     "version": "Versi {{version}}"
+  },
+  "family": {
+    "title": "Akun & keluarga",
+    "account": "Akun",
+    "signedInAs": "Masuk sebagai {{email}}",
+    "members": "Anggota keluarga",
+    "you": "Anda",
+    "invite": "Undang pasangan",
+    "inviteHint": "Kirim tautan ini ke pasangan. Setelah masuk di aplikasi, pasangan menempelkan tautan di \"Gabung keluarga\". Berlaku 7 hari, sekali pakai.",
+    "inviteMessage": "Gabung ke keluarga kita di WeLoveOurBaby supaya jadwal obat Mama dan Bayi sama di HP kita: {{url}}",
+    "onlyOwner": "Hanya pembuat keluarga yang bisa mengundang.",
+    "join": "Gabung keluarga",
+    "joinHint": "Tempel tautan undangan dari pasangan.",
+    "joinPlaceholder": "https://app.weloveourbaby.com/join?token=…",
+    "joinButton": "Gabung",
+    "joined": "Sudah bergabung. Jadwal keluarga sedang diambil.",
+    "badLink": "Tautan undangan tidak dikenali.",
+    "expired": "Undangan sudah dipakai atau kedaluwarsa. Minta tautan baru.",
+    "syncNow": "Sinkronkan sekarang",
+    "signOut": "Keluar",
+    "signOutConfirm": "Keluar dari akun? Data di HP ini tetap ada, tapi tidak tersinkron sampai Anda masuk lagi.",
+    "row": "Akun & keluarga"
   }
 }

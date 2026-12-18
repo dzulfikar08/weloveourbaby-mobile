@@ -18,10 +18,19 @@
     "med": "Obat",
     "scan": "Foto label obat",
     "ai": "Asisten AI",
-    "people": "Keluarga"
+    "people": "Keluarga",
+    "family": "Akun & keluarga"
   },
   "people": {
     "mother": "Mama",
     "baby": "Bayi"
+  },
+  "familyName": "Keluarga {{name}}",
+  "sync": {
+    "signedOut": "Sesi habis. Keluar lalu masuk lagi.",
+    "syncing": "Menyinkronkan…",
+    "last": "Tersinkron {{time}}",
+    "never": "Belum tersinkron",
+    "failed": "Gagal sinkron: {{error}}"
   }
 }

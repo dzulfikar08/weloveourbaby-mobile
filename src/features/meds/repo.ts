@@ -6,6 +6,15 @@ import type { DoseLog, DoseStatus, FoodTiming, Med, Person, PersonKind, PlanChan
 
 export const newId = (): string => randomUUID();
 
+export type SyncKind = 'person' | 'med' | 'dose';
+
+/** Remembers that a row changed here, so the next sync sends it (or its deletion) to the family. */
+export async function track(db: SQLiteDatabase, kind: SyncKind, ids: readonly string[], at = Date.now()): Promise<void> {
+  for (const id of ids) {
+    await db.runAsync('INSERT INTO sync_outbox (kind, id, at) VALUES (?, ?, ?) ON CONFLICT(kind, id) DO UPDATE SET at = excluded.at', kind, id, at);
+  }
+}
+
 interface PersonRow {
   id: string;
   name: string;
@@ -123,10 +132,17 @@ export async function loadLogs(db: SQLiteDatabase, since: number): Promise<DoseL
 export async function seedPeople(db: SQLiteDatabase, names: { mother: string; baby: string }): Promise<void> {
   const row = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM people');
   if ((row?.n ?? 0) > 0) return;
-  await db.runAsync('INSERT INTO people (id, name, kind, sort) VALUES (?, ?, ?, 0), (?, ?, ?, 1)', newId(), names.mother, 'mother', newId(), names.baby, 'baby');
+  const [mother, baby] = [newId(), newId()];
+  await db.runAsync('INSERT INTO people (id, name, kind, sort) VALUES (?, ?, ?, 0), (?, ?, ?, 1)', mother, names.mother, 'mother', baby, names.baby, 'baby');
+  await track(db, 'person', [mother, baby]);
 }
 
 export async function savePerson(db: SQLiteDatabase, p: Person): Promise<void> {
+  await writePerson(db, p);
+  await track(db, 'person', [p.id]);
+}
+
+export async function writePerson(db: SQLiteDatabase, p: Person): Promise<void> {
   await db.runAsync(
     `INSERT INTO people (id, name, kind, birth_date, sort) VALUES (?, ?, ?, ?, (SELECT COALESCE(MAX(sort), 0) + 1 FROM people))
      ON CONFLICT(id) DO UPDATE SET name = excluded.name, kind = excluded.kind, birth_date = excluded.birth_date`,
@@ -139,6 +155,11 @@ export async function savePerson(db: SQLiteDatabase, p: Person): Promise<void> {
 
 export async function deletePerson(db: SQLiteDatabase, id: string): Promise<void> {
   await db.withTransactionAsync(async () => {
+    const meds = (await db.getAllAsync<{ id: string }>('SELECT id FROM meds WHERE person_id = ?', id)).map((r) => r.id);
+    const logs = (await db.getAllAsync<{ id: string }>('SELECT id FROM dose_logs WHERE med_id IN (SELECT id FROM meds WHERE person_id = ?)', id)).map((r) => r.id);
+    await track(db, 'dose', logs);
+    await track(db, 'med', meds);
+    await track(db, 'person', [id]);
     await db.runAsync('DELETE FROM dose_logs WHERE med_id IN (SELECT id FROM meds WHERE person_id = ?)', id);
     await db.runAsync('DELETE FROM meds WHERE person_id = ?', id);
     await db.runAsync('DELETE FROM people WHERE id = ?', id);
@@ -146,6 +167,11 @@ export async function deletePerson(db: SQLiteDatabase, id: string): Promise<void
 }
 
 export async function saveMed(db: SQLiteDatabase, m: Med): Promise<void> {
+  await writeMed(db, m);
+  await track(db, 'med', [m.id]);
+}
+
+export async function writeMed(db: SQLiteDatabase, m: Med): Promise<void> {
   await db.runAsync(
     `INSERT INTO meds (id, person_id, name, purpose, dose, times_per_day, times, as_needed, as_needed_reason, food, chew, must_finish,
        remaining, units_per_dose, alternate_with, notes, active, photo_uri, created_at, plan_history)
@@ -180,6 +206,10 @@ export async function saveMed(db: SQLiteDatabase, m: Med): Promise<void> {
 
 export async function deleteMed(db: SQLiteDatabase, id: string): Promise<void> {
   await db.withTransactionAsync(async () => {
+    const logs = (await db.getAllAsync<{ id: string }>('SELECT id FROM dose_logs WHERE med_id = ?', id)).map((r) => r.id);
+    const partners = (await db.getAllAsync<{ id: string }>('SELECT id FROM meds WHERE alternate_with = ?', id)).map((r) => r.id);
+    await track(db, 'dose', logs);
+    await track(db, 'med', [id, ...partners]);
     await db.runAsync('DELETE FROM dose_logs WHERE med_id = ?', id);
     await db.runAsync('UPDATE meds SET alternate_with = NULL WHERE alternate_with = ?', id);
     await db.runAsync('DELETE FROM meds WHERE id = ?', id);
@@ -200,11 +230,15 @@ export async function markDose(db: SQLiteDatabase, medId: string, slotAt: number
       if (old) {
         if (old.status === 'taken' && remaining !== null) remaining += med.units_per_dose;
         await db.runAsync('DELETE FROM dose_logs WHERE id = ?', old.id);
+        await track(db, 'dose', [old.id]);
       }
     }
-    await db.runAsync('INSERT INTO dose_logs (id, med_id, slot_at, at, status) VALUES (?, ?, ?, ?, ?)', newId(), medId, slotAt, at, status);
+    const logId = newId();
+    await db.runAsync('INSERT INTO dose_logs (id, med_id, slot_at, at, status) VALUES (?, ?, ?, ?, ?)', logId, medId, slotAt, at, status);
     if (status === 'taken' && remaining !== null) remaining = Math.max(0, remaining - med.units_per_dose);
     await db.runAsync('UPDATE meds SET remaining = ? WHERE id = ?', remaining, medId);
+    await track(db, 'dose', [logId]);
+    await track(db, 'med', [medId]);
   });
 }
 
@@ -217,7 +251,36 @@ export async function unmarkDose(db: SQLiteDatabase, logId: string): Promise<voi
       await db.runAsync('UPDATE meds SET remaining = remaining + units_per_dose WHERE id = ? AND remaining IS NOT NULL', log.med_id);
     }
     await db.runAsync('DELETE FROM dose_logs WHERE id = ?', logId);
+    await track(db, 'dose', [logId]);
+    await track(db, 'med', [log.med_id]);
   });
+}
+
+export async function writeLog(db: SQLiteDatabase, l: DoseLog): Promise<void> {
+  await db.runAsync(
+    `INSERT INTO dose_logs (id, med_id, slot_at, at, status) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET med_id = excluded.med_id, slot_at = excluded.slot_at, at = excluded.at, status = excluded.status`,
+    l.id,
+    l.medId,
+    l.slotAt,
+    l.at,
+    l.status,
+  );
+}
+
+export async function loadPerson(db: SQLiteDatabase, id: string): Promise<Person | null> {
+  const r = await db.getFirstAsync<PersonRow>('SELECT * FROM people WHERE id = ?', id);
+  return r ? toPerson(r) : null;
+}
+
+export async function loadMed(db: SQLiteDatabase, id: string): Promise<Med | null> {
+  const r = await db.getFirstAsync<MedRow>('SELECT * FROM meds WHERE id = ?', id);
+  return r ? toMed(r) : null;
+}
+
+export async function loadLog(db: SQLiteDatabase, id: string): Promise<DoseLog | null> {
+  const r = await db.getFirstAsync<LogRow>('SELECT * FROM dose_logs WHERE id = ?', id);
+  return r ? toLog(r) : null;
 }
 
 export interface ChatRow {

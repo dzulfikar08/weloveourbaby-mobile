@@ -87,5 +87,27 @@
     "disclaimer": "Not a medical device and no replacement for a doctor, midwife or pharmacist.",
     "source": "Source code",
     "version": "Version {{version}}"
+  },
+  "family": {
+    "title": "Account & family",
+    "account": "Account",
+    "signedInAs": "Signed in as {{email}}",
+    "members": "Family members",
+    "you": "You",
+    "invite": "Invite your partner",
+    "inviteHint": "Send this link to your partner. After signing in to the app, they paste it under \"Join a family\". Valid for 7 days, single use.",
+    "inviteMessage": "Join our family on WeLoveOurBaby so Mum's and baby's medicine schedule is the same on both our phones: {{url}}",
+    "onlyOwner": "Only the person who created the family can invite.",
+    "join": "Join a family",
+    "joinHint": "Paste the invite link from your partner.",
+    "joinPlaceholder": "https://app.weloveourbaby.com/join?token=…",
+    "joinButton": "Join",
+    "joined": "Joined. Fetching the family's schedule.",
+    "badLink": "That invite link wasn't recognised.",
+    "expired": "This invite was already used or has expired. Ask for a new link.",
+    "syncNow": "Sync now",
+    "signOut": "Sign out",
+    "signOutConfirm": "Sign out? The data on this phone stays, but won't sync until you sign in again.",
+    "row": "Account & family"
   }
 }

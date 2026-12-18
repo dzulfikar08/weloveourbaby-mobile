@@ -47,6 +47,17 @@ const MIGRATIONS: readonly string[] = [
      at INTEGER NOT NULL
    );`,
   `ALTER TABLE meds ADD COLUMN plan_history TEXT NOT NULL DEFAULT '[]';`,
+  // Sync with the family on the server: what changed here and is not sent yet, and where the last pull stopped.
+  `CREATE TABLE sync_outbox (
+     kind TEXT NOT NULL,
+     id TEXT NOT NULL,
+     at INTEGER NOT NULL,
+     PRIMARY KEY (kind, id)
+   );
+   CREATE TABLE sync_state (
+     key TEXT PRIMARY KEY NOT NULL,
+     value TEXT NOT NULL
+   );`,
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

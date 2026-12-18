@@ -14,6 +14,7 @@ import { Screen, Section } from '@/components/Screen';
 import { Segmented } from '@/components/Segmented';
 import { PROVIDERS } from '@/features/ai/providers';
 import { useAiSettings } from '@/features/ai/settings';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { useMeds } from '@/features/meds/MedsProvider';
 import { askNotificationPermission, notificationsAllowed, rescheduleAll, testReminder } from '@/features/meds/notifications';
 import { LOCALE_NAMES, LOCALE_PREFS, type LocalePref } from '@/i18n';
@@ -30,6 +31,7 @@ export default function SettingsScreen() {
   const ai = useAiSettings();
   const { theme, applyThemeAndRestart } = useTheme();
   const { meds, logs, people } = useMeds();
+  const { account } = useAuth();
   const [pref, setPref] = useState<LocalePref>(getLocalePref());
   const [allowed, setAllowed] = useState(true);
 
@@ -51,6 +53,7 @@ export default function SettingsScreen() {
   return (
     <Screen title={t('title')}>
       <Section title={t('sections.family')} icon="people-outline" tint="heart">
+        <NavRow icon="person-circle-outline" title={t('family.row')} subtitle={account?.email} onPress={() => router.push('/settings/family')} />
         <NavRow icon="person-outline" title={t('people.title')} subtitle={people.map((p) => p.name).join(', ')} onPress={() => router.push('/settings/people')} />
       </Section>
 

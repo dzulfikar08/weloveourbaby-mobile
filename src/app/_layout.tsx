@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppAlertHost } from '@/components/AppAlert';
 import { DATABASE_NAME, migrate } from '@/db/database';
+import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { MedsProvider } from '@/features/meds/MedsProvider';
 import { initLocale, refreshAutoLocale } from '@/i18n/native';
 import { themeFontMap } from '@/theme/fonts';
@@ -33,8 +34,7 @@ export default function RootLayout() {
 }
 
 function Root() {
-  const { theme, scheme, colors, fonts } = useTheme();
-  const { t } = useTranslation('common');
+  const { theme } = useTheme();
   const [fontsLoaded, fontError] = useFonts(themeFontMap(theme));
 
   useEffect(() => {
@@ -52,25 +52,46 @@ function Root() {
 
   return (
     <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrate}>
-      <MedsProvider>
-        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-        <Stack
-          screenOptions={{
-            headerStyle: { backgroundColor: colors.background },
-            headerShadowVisible: false,
-            headerTintColor: colors.foreground,
-            headerTitleStyle: { fontFamily: fonts.bold },
-            headerBackButtonDisplayMode: 'minimal',
-            contentStyle: { backgroundColor: colors.background },
-          }}>
+      <AuthProvider>
+        <Signed />
+      </AuthProvider>
+    </SQLiteProvider>
+  );
+}
+
+/** Sign-in comes first; the medicines and their reminders only exist for a signed-in family. */
+function Signed() {
+  const { scheme, colors, fonts } = useTheme();
+  const { t } = useTranslation('common');
+  const { pending, account } = useAuth();
+  if (pending) return null;
+  const signedIn = account !== null;
+
+  return (
+    <MedsProvider>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.background },
+          headerShadowVisible: false,
+          headerTintColor: colors.foreground,
+          headerTitleStyle: { fontFamily: fonts.bold },
+          headerBackButtonDisplayMode: 'minimal',
+          contentStyle: { backgroundColor: colors.background },
+        }}>
+        <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="med/[id]" options={{ title: t('titles.med') }} />
           <Stack.Screen name="scan" options={{ title: t('titles.scan') }} />
           <Stack.Screen name="settings/ai" options={{ title: t('titles.ai') }} />
           <Stack.Screen name="settings/people" options={{ title: t('titles.people') }} />
-        </Stack>
-        <AppAlertHost />
-      </MedsProvider>
-    </SQLiteProvider>
+          <Stack.Screen name="settings/family" options={{ title: t('titles.family') }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+        </Stack.Protected>
+      </Stack>
+      <AppAlertHost />
+    </MedsProvider>
   );
 }

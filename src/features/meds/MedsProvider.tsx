@@ -3,6 +3,9 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
+import { useAuth } from '@/features/auth/AuthProvider';
+import { NotSignedInError } from '@/features/auth/api';
+import { syncOnce } from '@/features/sync/engine';
 import { t } from '@/i18n';
 
 import { ACTION_SNOOZE, ACTION_TAKEN, askNotificationPermission, isDoseData, rescheduleAll, snooze } from './notifications';
@@ -31,6 +34,15 @@ interface MedsValue {
   /** Moves the rest of the plan after a late dose (and medicines alternating with it); returns the medicines that moved. */
   shiftPlan(medId: string, takenAt: number): Promise<Med[]>;
   reload(): Promise<void>;
+  sync: SyncStatus;
+  /** Sends and fetches the family's changes now (pull to refresh, the Settings button). */
+  syncNow(): Promise<void>;
+}
+
+export interface SyncStatus {
+  busy: boolean;
+  lastAt: number | null;
+  error: string | null;
 }
 
 const MedsContext = createContext<MedsValue | null>(null);
@@ -50,6 +62,56 @@ export function MedsProvider({ children }: { children: ReactNode }) {
     // Reminders follow every change; a failure here must not break the screen.
     rescheduleAll(meds, logs, people).catch(() => undefined);
   }, [db]);
+
+  // Sync with the family: one round at a time; a change during a round runs another right after.
+  const { account } = useAuth();
+  const [sync, setSync] = useState<SyncStatus>({ busy: false, lastAt: null, error: null });
+  const running = useRef(false);
+  const again = useRef(false);
+  const syncNow = useCallback(async () => {
+    if (!account) return;
+    if (running.current) {
+      again.current = true;
+      return;
+    }
+    running.current = true;
+    setSync((s) => ({ ...s, busy: true }));
+    try {
+      do {
+        again.current = false;
+        const changed = await syncOnce(db, t('common:familyName', { name: account.name.split(' ')[0] || account.name }));
+        if (changed) await reload();
+      } while (again.current);
+      setSync({ busy: false, lastAt: Date.now(), error: null });
+    } catch (e) {
+      const message = e instanceof NotSignedInError ? t('common:sync.signedOut') : e instanceof Error ? e.message : String(e as string);
+      setSync((s) => ({ ...s, busy: false, error: message }));
+    } finally {
+      running.current = false;
+    }
+  }, [account, db, reload]);
+
+  // Local edits go up a moment later (several taps become one round).
+  const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const changedHere = useCallback(async () => {
+    await reload();
+    if (debounce.current) clearTimeout(debounce.current);
+    debounce.current = setTimeout(() => void syncNow(), 1500);
+  }, [reload, syncNow]);
+
+  useEffect(() => {
+    // syncNow() sets state as the round runs (after awaits), not synchronously.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void syncNow();
+    const timer = setInterval(() => void syncNow(), 60_000);
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') void syncNow();
+    });
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, [syncNow]);
 
   useEffect(() => {
     // reload() sets state only after the database reads resolve, not synchronously.
@@ -71,9 +133,9 @@ export function MedsProvider({ children }: { children: ReactNode }) {
   const mark = useCallback(
     async (medId: string, slotAt: number | null, status: DoseStatus, at = Date.now()) => {
       await repo.markDose(db, medId, slotAt, status, at);
-      await reload();
+      await changedHere();
     },
-    [db, reload],
+    [db, changedHere],
   );
 
   // "Sudah diminum" / "Nanti 10 menit" on a reminder.
@@ -91,11 +153,11 @@ export function MedsProvider({ children }: { children: ReactNode }) {
     } else if (lastResponse.actionIdentifier === ACTION_TAKEN && isDoseData(data)) {
       void (async () => {
         for (const medId of data.medIds) await repo.markDose(db, medId, data.at, 'taken', Date.now());
-        await reload();
+        await changedHere();
       })();
     }
     Notifications.clearLastNotificationResponse();
-  }, [lastResponse, ready, db, reload]);
+  }, [lastResponse, ready, db, changedHere]);
 
   /** New clock times apply from now on: past doses stay where they were planned. */
   const keepHistory = useCallback(
@@ -116,39 +178,41 @@ export function MedsProvider({ children }: { children: ReactNode }) {
         await repo.saveMed(db, await keepHistory(med));
         // The first medicine is when reminders start to matter: ask once (no-op when already decided).
         await askNotificationPermission().catch(() => false);
-        await reload();
+        await changedHere();
       },
       async saveMeds(meds) {
         for (const med of meds) await repo.saveMed(db, await keepHistory(med));
         await askNotificationPermission().catch(() => false);
-        await reload();
+        await changedHere();
       },
       async deleteMed(id) {
         await repo.deleteMed(db, id);
-        await reload();
+        await changedHere();
       },
       async savePerson(person) {
         await repo.savePerson(db, person);
-        await reload();
+        await changedHere();
       },
       async deletePerson(id) {
         await repo.deletePerson(db, id);
-        await reload();
+        await changedHere();
       },
       mark,
       async shiftPlan(medId, takenAt) {
         const moved = shiftAfterLateDose(await repo.loadMeds(db), medId, takenAt);
         for (const med of moved) await repo.saveMed(db, med);
-        await reload();
+        await changedHere();
         return moved;
       },
       async unmark(logId) {
         await repo.unmarkDose(db, logId);
-        await reload();
+        await changedHere();
       },
       reload,
+      sync,
+      syncNow,
     }),
-    [ready, state, now, db, reload, mark, keepHistory],
+    [ready, state, now, db, reload, mark, keepHistory, changedHere, sync, syncNow],
   );
 
   return <MedsContext.Provider value={value}>{children}</MedsContext.Provider>;

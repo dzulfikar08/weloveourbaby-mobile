@@ -18,10 +18,19 @@
     "med": "Medicine",
     "scan": "Photo of a label",
     "ai": "AI assistant",
-    "people": "Family"
+    "people": "Family",
+    "family": "Account & family"
   },
   "people": {
     "mother": "Mom",
     "baby": "Baby"
+  },
+  "familyName": "{{name}}'s family",
+  "sync": {
+    "signedOut": "Your session ended. Sign out and sign in again.",
+    "syncing": "Syncing…",
+    "last": "Synced {{time}}",
+    "never": "Not synced yet",
+    "failed": "Sync failed: {{error}}"
   }
 }
