@@ -50,5 +50,35 @@
     "move": "Move schedule",
     "keep": "Keep the old times"
   },
-  "loading": "Loading your schedule…"
+  "loading": "Loading your schedule…",
+  "day": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "tomorrow": "Tomorrow",
+    "prev": "Previous day",
+    "next": "Next day",
+    "backToToday": "Back to today"
+  },
+  "focus": {
+    "title": "Next",
+    "missed": "missed {{ago}} ago",
+    "dueNow": "due now",
+    "inTime": "{{time}} {{day}} · in {{left}}",
+    "allTaken": "All taken",
+    "allDone": "Every dose so far is marked."
+  },
+  "given": {
+    "title": "What time was it given?",
+    "body": "The next doses move with it when it was more than an hour late.",
+    "save": "Save",
+    "now": "Now",
+    "ago": "{{n}} min ago",
+    "hourAgo": "1 hour ago"
+  },
+  "shifted": "{{med}} moved to {{times}}",
+  "duration": {
+    "h": "{{n}} h",
+    "m": "{{n}} min",
+    "hm": "{{h}} h {{m}} min"
+  }
 }

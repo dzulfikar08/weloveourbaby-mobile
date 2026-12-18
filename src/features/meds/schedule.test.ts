@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { alternateTimes, buildSlots, dueNow, evenTimes, groupSlots, nextSlot, normalizeTimes, shiftAfterLateDose, slotState, slotTimes, timesFromLastDose, withTimes } from './schedule';
+import { alternateTimes, buildSlots, dayOffset, dueNow, focusSlots, defaultGivenClock, evenTimes, givenAtFromClock, groupSlots, nextSlot, normalizeTimes, shiftAfterLateDose, slotState, shiftDay, slotTimes, timesFromLastDose, withTimes } from './schedule';
 import type { DoseLog, Med } from './types';
 
 const at = (iso: string) => new Date(iso).getTime();
@@ -127,5 +127,61 @@ describe('moving the plan after a late dose', () => {
     const tomorrow = slotTimes(edited, at('2026-12-19T00:00:00'), at('2026-12-20T00:00:00')).map((ms) => new Date(ms).getHours());
     expect(yesterday).toEqual([6, 14, 22]);
     expect(tomorrow).toEqual([7, 15, 23]);
+  });
+});
+
+describe('what Today shows first', () => {
+  const cef = med({ id: 'cef', times: ['08:00', '20:00'], timesPerDay: 2 });
+  const para = med({ id: 'para', times: ['04:00', '12:00', '20:00'], asNeeded: true });
+  const nys = med({ id: 'nys', personId: 'baby', times: ['06:00', '14:00', '22:00'] });
+  const meds = [cef, para, nys];
+  const logs: DoseLog[] = [{ id: 'l', medId: 'cef', slotAt: at('2026-12-18T08:00:00'), at: at('2026-12-18T08:00:00'), status: 'taken' }];
+  const slots = (now: number) => buildSlots(meds, logs, at('2026-12-18T00:00:00'), at('2026-12-19T12:00:00'), now);
+
+  test('a dose missed a few hours ago comes first, then the next dose with its as-needed companion', () => {
+    const now = at('2026-12-18T16:30:00');
+    const { recent, next } = focusSlots(slots(now), meds, now);
+    expect(recent.map((s) => s.medId)).toEqual(['nys']);
+    expect(next.map((s) => s.medId).sort()).toEqual(['cef', 'para']);
+    expect(next[0].at).toBe(at('2026-12-18T20:00:00'));
+  });
+
+  test('long-missed doses and lone as-needed doses are not shown', () => {
+    const now = at('2026-12-18T21:10:00');
+    const { recent, next } = focusSlots(slots(now), meds, now);
+    // 14:00 Nystatin is 7 hours ago; 20:00 Cefadroxil is still recent; 12:00/20:00 paracetamol is as-needed.
+    expect(recent.map((s) => s.medId)).toEqual(['cef']);
+    expect(next.map((s) => s.medId)).toEqual(['nys']);
+  });
+
+  test('next looks past midnight', () => {
+    const now = at('2026-12-18T22:40:00');
+    const { next } = focusSlots(slots(now), meds, now);
+    expect(next.map((s) => [s.medId, s.at])).toEqual([['nys', at('2026-12-19T06:00:00')]]);
+  });
+
+  test('day steps and labels', () => {
+    const today = at('2026-12-18T16:30:00');
+    expect(shiftDay(today, 1)).toBe(at('2026-12-19T00:00:00'));
+    expect(shiftDay(today, -1)).toBe(at('2026-12-17T00:00:00'));
+    expect(dayOffset(at('2026-12-19T03:00:00'), today)).toBe(1);
+    expect(dayOffset(at('2026-12-17T23:00:00'), today)).toBe(-1);
+  });
+});
+
+describe('time given', () => {
+  test('a time after now is yesterday; an old dose stays near its plan', () => {
+    const now = at('2026-12-19T00:10:00');
+    expect(givenAtFromClock('21:30', at('2026-12-18T22:00:00'), now)).toBe(at('2026-12-18T21:30:00'));
+    expect(givenAtFromClock('00:05', at('2026-12-18T22:00:00'), now)).toBe(at('2026-12-19T00:05:00'));
+    expect(givenAtFromClock('08:20', at('2026-12-17T08:00:00'), now)).toBe(at('2026-12-17T08:20:00'));
+    expect(givenAtFromClock('23:50', at('2026-12-17T00:00:00'), now)).toBe(at('2026-12-16T23:50:00'));
+    expect(givenAtFromClock('nope', at('2026-12-18T22:00:00'), now)).toBeNull();
+  });
+
+  test('starts at now for a recent dose, at the plan for an old one', () => {
+    const now = at('2026-12-18T16:09:00');
+    expect(defaultGivenClock(at('2026-12-18T16:00:00'), now)).toBe('16:09');
+    expect(defaultGivenClock(at('2026-12-17T08:00:00'), now)).toBe('08:00');
   });
 });

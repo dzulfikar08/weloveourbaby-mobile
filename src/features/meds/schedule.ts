@@ -240,3 +240,52 @@ export function shiftAfterLateDose(meds: readonly Med[], medId: string, takenAt:
 export function upcomingTimes(med: Med, after: number, count: number): number[] {
   return slotTimes(med, after, after + 2 * DAY).slice(0, count);
 }
+
+/** An unmarked dose this recent still shows at the top: older than this it is history, not something to act on. */
+export const RECENT_WINDOW = 6 * HOUR;
+
+/**
+ * What the top of Today shows, so it is never empty while medicines are planned: doses missed in the last few hours (nobody opens
+ * the app exactly at 20:00), then the next planned dose with everything given at the same minute to the same person. As-needed
+ * doses never count as missed and never stand alone as "next"; they come along when they share the next dose's time.
+ */
+export function focusSlots(slots: readonly Slot[], meds: readonly Med[], now: number): { recent: Slot[]; next: Slot[] } {
+  const asNeeded = new Set(meds.filter((m) => m.asNeeded).map((m) => m.id));
+  const open = slots.filter((s) => !s.log);
+  const recent = open.filter((s) => !asNeeded.has(s.medId) && s.at >= now - RECENT_WINDOW && s.at <= now + 30 * MIN);
+  const first = open.find((s) => !asNeeded.has(s.medId) && s.at > now + 30 * MIN);
+  const next = first ? open.filter((s) => s.at === first.at && s.personId === first.personId) : [];
+  return { recent, next };
+}
+
+/** -1, 0, 1 for yesterday, today, tomorrow; otherwise the whole days between the two local dates. */
+export function dayOffset(day: number, today: number): number {
+  return Math.round((startOfDay(day) - startOfDay(today)) / DAY);
+}
+
+/** The start of the local day `days` after the one holding `ms` (DST-safe: steps from noon). */
+export function shiftDay(ms: number, days: number): number {
+  return startOfDay(startOfDay(ms) + 12 * HOUR + days * DAY);
+}
+
+/**
+ * The moment a dose was given, from the clock time picked for it. For a dose of the last half day the time is the latest one not
+ * after now ("21:30" picked at 00:10 is last night); for an older dose it is the one closest to its planned time.
+ */
+export function givenAtFromClock(clock: string, slotAt: number, now: number): number | null {
+  const minutes = parseTime(clock);
+  if (minutes === null) return null;
+  const recent = Math.abs(now - slotAt) < DAY / 2;
+  const ref = recent ? now : slotAt;
+  const at = atTime(startOfDay(ref), minutes);
+  if (recent) return at > now + 5 * MIN ? atTime(shiftDay(at, -1), minutes) : at;
+  if (at < slotAt - DAY / 2) return atTime(shiftDay(at, 1), minutes);
+  if (at > slotAt + DAY / 2) return atTime(shiftDay(at, -1), minutes);
+  return at;
+}
+
+/** The clock time the "time given" picker starts at: now for a dose of the last half day, else the planned time. */
+export function defaultGivenClock(slotAt: number, now: number): string {
+  const d = new Date(Math.abs(now - slotAt) < DAY / 2 ? now : slotAt);
+  return formatTime(d.getHours() * 60 + d.getMinutes());
+}

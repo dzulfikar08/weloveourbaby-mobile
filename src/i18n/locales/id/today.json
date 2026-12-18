@@ -50,5 +50,35 @@
     "move": "Geser jadwal",
     "keep": "Tetap jadwal lama"
   },
-  "loading": "Memuat jadwal…"
+  "loading": "Memuat jadwal…",
+  "day": {
+    "today": "Hari ini",
+    "yesterday": "Kemarin",
+    "tomorrow": "Besok",
+    "prev": "Hari sebelumnya",
+    "next": "Hari berikutnya",
+    "backToToday": "Kembali ke hari ini"
+  },
+  "focus": {
+    "title": "Berikutnya",
+    "missed": "terlewat {{ago}}",
+    "dueNow": "waktunya sekarang",
+    "inTime": "{{time}} {{day}} · {{left}} lagi",
+    "allTaken": "Semua sudah diminum",
+    "allDone": "Semua obat sampai sekarang sudah ditandai."
+  },
+  "given": {
+    "title": "Diminum jam berapa?",
+    "body": "Jadwal berikutnya ikut menyesuaikan kalau terlambat lebih dari 1 jam.",
+    "save": "Simpan",
+    "now": "Sekarang",
+    "ago": "{{n}} mnt lalu",
+    "hourAgo": "1 jam lalu"
+  },
+  "shifted": "Jadwal {{med}} digeser: {{times}}",
+  "duration": {
+    "h": "{{n}} jam",
+    "m": "{{n}} mnt",
+    "hm": "{{h}} jam {{m}} mnt"
+  }
 }

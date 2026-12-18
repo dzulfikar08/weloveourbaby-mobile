@@ -7,8 +7,8 @@ import { PressableScale } from '@/components/PressableScale';
 import { formatTime, parseTime } from '@/features/meds/schedule';
 import { fontSize, spacing, useTheme } from '@/theme';
 
-/** One "HH:MM" with buttons for 30 minutes earlier and later, and a remove button. */
-export function TimeField({ value, onChange, onRemove }: { value: string; onChange: (v: string) => void; onRemove?: () => void }) {
+/** One "HH:MM" with buttons for `step` minutes (30 by default) earlier and later, and a remove button. */
+export function TimeField({ value, onChange, onRemove, step = 30 }: { value: string; onChange: (v: string) => void; onRemove?: () => void; step?: number }) {
   const { t } = useTranslation('meds');
   const { colors, radius, fonts } = useTheme();
   const [text, setText] = useState(value);
@@ -27,7 +27,7 @@ export function TimeField({ value, onChange, onRemove }: { value: string; onChan
   };
   return (
     <View style={[styles.box, { backgroundColor: colors.muted, borderRadius: radius.input }]}>
-      <Step icon="remove" label={t('edit.earlier')} onPress={() => shift(-30)} />
+      <Step icon="remove" label={t('edit.earlier', { count: step })} onPress={() => shift(-step)} />
       <TextInput
         value={text}
         onChangeText={setText}
@@ -38,7 +38,7 @@ export function TimeField({ value, onChange, onRemove }: { value: string; onChan
         accessibilityLabel={t('edit.time')}
         style={[styles.input, { color: colors.foreground, fontFamily: fonts.bold }]}
       />
-      <Step icon="add" label={t('edit.later')} onPress={() => shift(30)} />
+      <Step icon="add" label={t('edit.later', { count: step })} onPress={() => shift(step)} />
       {onRemove ? <Step icon="close" label={t('edit.removeTime')} onPress={onRemove} /> : null}
     </View>
   );
